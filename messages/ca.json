@@ -21,7 +21,10 @@
     "characters_section": "Personatges",
     "characters_empty": "Els personatges que creïs es guardaran aquí.",
     "create_new": "+ Crear nova història",
-    "hero_image_alt": "Llibre màgic de contes"
+    "hero_image_alt": "Llibre màgic de contes",
+    "xmas_title": "Aquest Nadal,\nregala-li la teva veu",
+    "xmas_subtitle": "Crea un conte personalitzat per llegir-li al teu nadó.",
+    "xmas_image_alt": "Estrella daurada sobre un llibre obert i l'hospital nevat"
   },
   "access": {
     "tagline": "El vostre refugi d'històries personalitzades",

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import GoldSeal from "@/components/xmas/GoldSeal";
 
 export default function AccesoPage() {
   const router = useRouter();
@@ -49,25 +50,28 @@ export default function AccesoPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="xmas-sky relative min-h-screen flex items-center justify-center p-4 pt-24 md:pt-4 overflow-hidden">
+      <div className="snowfall" aria-hidden="true" />
+      {/* Sello dorado del premio: en un lateral en PC, arriba a la derecha en móvil */}
+      <GoldSeal className="absolute z-10 -rotate-12 drop-shadow-lg w-20 top-2 right-2 sm:w-28 md:w-40 lg:w-44 md:top-10 md:right-auto md:left-10 lg:left-16" />
+      <div className="relative w-full max-w-md">
         {/* Logo / Title */}
-        <div className="text-center mb-10">
-          <h1 className="font-display text-3xl italic text-primary-dark mb-2">
+        <div className="text-center mb-8 text-white">
+          <h1 className="font-display font-extrabold text-3xl md:text-4xl mb-2">
             Creciendo Cuento a Cuento
           </h1>
-          <p className="text-text-secondary text-sm">
+          <p className="text-white/90 text-sm md:text-base font-semibold">
             {t("tagline")}
           </p>
         </div>
 
         {/* Card */}
         <div
-          className="bg-surface-card rounded-2xl p-8 shadow-ambient"
-          style={{ boxShadow: "var(--shadow-ambient)" }}
+          className="bg-surface-card rounded-3xl p-8"
+          style={{ boxShadow: "0 20px 50px rgba(5, 20, 90, 0.35)" }}
         >
           <div className="mb-6 text-center">
-            <div className="text-4xl mb-3">📖</div>
+            <div className="text-4xl mb-3">⭐</div>
             <h2 className="text-xl font-semibold text-text-primary mb-1">
               {t("title")}
             </h2>
@@ -143,7 +147,7 @@ export default function AccesoPage() {
         </div>
 
         {/* Privacy note */}
-        <p className="mt-4 text-xs text-text-secondary text-center">
+        <p className="mt-4 text-xs text-white/85 text-center">
           {t("privacy")}
         </p>
       </div>

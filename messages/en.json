@@ -21,7 +21,10 @@
     "characters_section": "Characters",
     "characters_empty": "Characters you create will be saved here.",
     "create_new": "+ Create new story",
-    "hero_image_alt": "Magical storybook"
+    "hero_image_alt": "Magical storybook",
+    "xmas_title": "This Christmas,\ngive them your voice",
+    "xmas_subtitle": "Create a personalised story to read to your baby.",
+    "xmas_image_alt": "Golden star above an open book and the snowy hospital"
   },
   "access": {
     "tagline": "Your personalized stories sanctuary",

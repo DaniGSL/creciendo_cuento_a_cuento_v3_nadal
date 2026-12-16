@@ -55,7 +55,7 @@ function StatCard({ label, value, sub, color }: {
   return (
     <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
       <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">{label}</p>
-      <p className="text-3xl font-bold leading-none" style={{ color: color ?? "#1E3A5F" }}>{value}</p>
+      <p className="text-3xl font-bold leading-none" style={{ color: color ?? "#0B1F73" }}>{value}</p>
       {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
     </div>
   );
@@ -67,7 +67,7 @@ function HBar({ label, count, max }: { label: string; count: number; max: number
     <div className="flex items-center gap-3">
       <span className="text-xs text-gray-600 w-32 flex-shrink-0 truncate">{label}</span>
       <div className="flex-1 bg-gray-100 rounded-full h-2">
-        <div className="h-2 rounded-full transition-all" style={{ width: `${pct}%`, background: "#7DA7F0" }} />
+        <div className="h-2 rounded-full transition-all" style={{ width: `${pct}%`, background: "#1E6FE0" }} />
       </div>
       <span className="text-xs font-medium text-gray-700 w-8 text-right flex-shrink-0">{count}</span>
     </div>
@@ -147,9 +147,9 @@ export default function AdminDashboard() {
                 onClick={() => applyPreset(p.key)}
                 className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
                 style={{
-                  background: preset === p.key ? "#1E3A5F" : "transparent",
+                  background: preset === p.key ? "#0B1F73" : "transparent",
                   color:      preset === p.key ? "#fff"    : "#374151",
-                  borderColor:preset === p.key ? "#1E3A5F" : "#D1D5DB",
+                  borderColor:preset === p.key ? "#0B1F73" : "#D1D5DB",
                 }}
               >
                 {p.label}
@@ -212,7 +212,7 @@ export default function AdminDashboard() {
         ) : stats && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <StatCard label="Códigos activos" value={stats.codes.active}
-              sub={`de ${stats.codes.total} en total`} color="#2d5b9f" />
+              sub={`de ${stats.codes.total} en total`} color="#0A3FB8" />
             <StatCard label="Perfiles activos" value={stats.profiles}
               sub={dateFrom || dateTo ? "en el período" : "familias registradas"} />
             <StatCard label="Cuentos generados" value={stats.stories}
@@ -297,7 +297,7 @@ export default function AdminDashboard() {
                         <span className="text-[10px] text-gray-500">{w.count || ""}</span>
                         <div className="w-full flex items-end" style={{ height: "72px" }}>
                           <div className="w-full rounded-t-md transition-all"
-                            style={{ height: `${Math.max(pct, w.count > 0 ? 4 : 0)}%`, background: "#7DA7F0" }} />
+                            style={{ height: `${Math.max(pct, w.count > 0 ? 4 : 0)}%`, background: "#1E6FE0" }} />
                         </div>
                         <span className="text-[9px] text-gray-400 text-center leading-tight">{weekLabel}</span>
                       </div>

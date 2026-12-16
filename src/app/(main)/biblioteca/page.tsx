@@ -75,7 +75,7 @@ export default function BibliotecaPage() {
     <div className="max-w-6xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="font-display italic text-3xl text-primary-dark mb-1">
+        <h1 className="font-display font-extrabold text-3xl text-primary-dark mb-1">
           {t("title")}
         </h1>
         <p className="text-text-secondary text-sm">
@@ -219,7 +219,7 @@ function SagaCard({ saga }: { saga: SagaGroup }) {
       className="flex flex-col bg-surface-card rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 relative"
       style={{
         boxShadow:
-          "var(--shadow-ambient), 4px 4px 0 0 rgba(125,167,240,0.18), 8px 8px 0 0 rgba(125,167,240,0.08)",
+          "var(--shadow-ambient), 4px 4px 0 0 rgba(30,111,224,0.18), 8px 8px 0 0 rgba(30,111,224,0.08)",
       }}
     >
       {/* Genre header */}
@@ -246,7 +246,7 @@ function SagaCard({ saga }: { saga: SagaGroup }) {
 
       {/* Content */}
       <div className="flex flex-col flex-1 p-4 gap-2">
-        <h3 className="font-display italic text-base text-primary-dark leading-snug line-clamp-2">
+        <h3 className="font-display font-extrabold text-base text-primary-dark leading-snug line-clamp-2">
           {first.title}
         </h3>
 
@@ -258,7 +258,7 @@ function SagaCard({ saga }: { saga: SagaGroup }) {
               href={`/cuento/${c.id}`}
               className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-transform active:scale-95"
               style={{
-                background: "rgba(125,167,240,0.15)",
+                background: "rgba(30,111,224,0.15)",
                 color: "var(--color-primary-dark)",
               }}
               title={c.title}

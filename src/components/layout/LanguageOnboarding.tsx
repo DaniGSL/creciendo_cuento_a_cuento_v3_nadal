@@ -77,7 +77,7 @@ export default function LanguageOnboarding() {
                     : "var(--color-surface-low)",
                 background:
                   selected === opt.value
-                    ? "rgba(125,167,240,0.12)"
+                    ? "rgba(30,111,224,0.12)"
                     : "var(--color-surface-low)",
                 color:
                   selected === opt.value

@@ -301,7 +301,7 @@ export default function StoryForm({
             {sagaOrigin ? (
               <div
                 className="rounded-xl p-4 space-y-2"
-                style={{ background: "rgba(125,167,240,0.10)" }}
+                style={{ background: "rgba(30,111,224,0.10)" }}
               >
                 <p className="text-sm font-semibold text-primary-dark">
                   📖 {t("saga_banner", {
@@ -647,7 +647,7 @@ export default function StoryForm({
                 className="w-full py-4 rounded-2xl text-base font-bold text-white transition-transform active:scale-[0.98] shadow-lg"
                 style={{
                   background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)",
-                  boxShadow: "0 8px 24px rgba(125, 167, 240, 0.4)",
+                  boxShadow: "0 8px 24px rgba(30,111,224, 0.4)",
                 }}
               >
                 {t("generate_btn")}

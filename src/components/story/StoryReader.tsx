@@ -176,7 +176,7 @@ export default function StoryReader({
           {story.chapter_number !== null && (
             <span
               className="text-xs font-bold px-2.5 py-1 rounded-full ml-auto"
-              style={{ background: "rgba(125,167,240,0.18)", color: "var(--color-primary-dark)" }}
+              style={{ background: "rgba(30,111,224,0.18)", color: "var(--color-primary-dark)" }}
             >
               📚 {tStory("chapter_badge", { chapter: story.chapter_number, total: sagaLength })}
             </span>
@@ -185,7 +185,7 @@ export default function StoryReader({
 
         {/* Title */}
         <div className="px-6 pt-6 pb-4">
-          <h1 className="font-display italic text-2xl md:text-3xl text-primary-dark leading-snug">
+          <h1 className="font-display font-extrabold text-2xl md:text-3xl text-primary-dark leading-snug">
             {story.title}
           </h1>
         </div>
@@ -248,7 +248,7 @@ export default function StoryReader({
           dir={isRtl ? "rtl" : "ltr"}
         >
           <div
-            className="font-display text-base md:text-lg leading-relaxed text-text-primary whitespace-pre-wrap"
+            className="font-reading text-base md:text-lg leading-relaxed text-text-primary whitespace-pre-wrap"
             style={{ lineHeight: "1.85" }}
           >
             {story.content}

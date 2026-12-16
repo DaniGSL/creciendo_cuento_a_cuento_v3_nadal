@@ -51,7 +51,7 @@ export default function AdminLoginPage() {
         <div className="text-center mb-8">
           <div
             className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 text-2xl"
-            style={{ background: "#1E3A5F" }}
+            style={{ background: "#0B1F73" }}
           >
             📋
           </div>
@@ -94,7 +94,7 @@ export default function AdminLoginPage() {
               type="submit"
               disabled={loading || code.length < 10}
               className="w-full py-3 px-6 rounded-xl text-sm font-semibold text-white transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ background: "#1E3A5F" }}
+              style={{ background: "#0B1F73" }}
             >
               {loading ? "Accediendo…" : "Acceder"}
             </button>

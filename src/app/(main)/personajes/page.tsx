@@ -320,7 +320,7 @@ export default function PersonajesPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
         <div>
-          <h1 className="font-display italic text-3xl text-primary-dark mb-1">
+          <h1 className="font-display font-extrabold text-3xl text-primary-dark mb-1">
             Mis Personajes
           </h1>
           <p className="text-text-secondary text-sm">

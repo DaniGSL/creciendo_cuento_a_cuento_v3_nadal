@@ -142,13 +142,13 @@ export default function PerfilPage() {
           className="w-20 h-20 rounded-full flex items-center justify-center text-4xl"
           style={{
             background:
-              "linear-gradient(135deg, rgba(125,167,240,0.2) 0%, rgba(152,216,170,0.2) 100%)",
+              "linear-gradient(135deg, rgba(30,111,224,0.2) 0%, rgba(142,197,255,0.2) 100%)",
           }}
         >
           📖
         </div>
         <div className="text-center">
-          <h1 className="font-display italic text-2xl text-primary-dark">
+          <h1 className="font-display font-extrabold text-2xl text-primary-dark">
             {t("title")}
           </h1>
           {memberSinceFormatted && (
@@ -252,7 +252,7 @@ export default function PerfilPage() {
                 {a.achieved && (
                   <span
                     className="text-[10px] font-bold mt-1 px-2 py-0.5 rounded-full"
-                    style={{ background: "rgba(152,216,170,0.25)", color: "#3E7A52" }}
+                    style={{ background: "rgba(142,197,255,0.25)", color: "#3E7A52" }}
                   >
                     ✓ {tAch("unlocked")}
                   </span>
@@ -293,7 +293,7 @@ export default function PerfilPage() {
                     : "var(--color-surface-low)",
                 background:
                   selectedLang === opt.value
-                    ? "rgba(125,167,240,0.12)"
+                    ? "rgba(30,111,224,0.12)"
                     : "var(--color-surface-low)",
                 color:
                   selectedLang === opt.value
