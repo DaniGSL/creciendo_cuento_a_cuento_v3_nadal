@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import GoldRibbon from "@/components/xmas/GoldRibbon";
+import GoldSeal from "@/components/xmas/GoldSeal";
 
 export default function AccesoPage() {
   const router = useRouter();
@@ -50,12 +50,13 @@ export default function AccesoPage() {
   };
 
   return (
-    <div className="xmas-sky relative min-h-screen flex items-center justify-center p-4 overflow-hidden">
+    <div className="xmas-sky relative min-h-screen flex items-center justify-center p-4 pt-24 md:pt-4 overflow-hidden">
       <div className="snowfall" aria-hidden="true" />
+      {/* Sello dorado del premio: en un lateral en PC, arriba a la derecha en móvil */}
+      <GoldSeal className="absolute z-10 -rotate-12 drop-shadow-lg w-20 top-2 right-2 sm:w-28 md:w-40 lg:w-44 md:top-10 md:right-auto md:left-10 lg:left-16" />
       <div className="relative w-full max-w-md">
         {/* Logo / Title */}
         <div className="text-center mb-8 text-white">
-          <GoldRibbon className="mb-5" />
           <h1 className="font-display font-extrabold text-3xl md:text-4xl mb-2">
             Creciendo Cuento a Cuento
           </h1>
