@@ -50,7 +50,7 @@ export default function StoryCard({ story }: StoryCardProps) {
 
       {/* Content */}
       <div className="flex flex-col flex-1 p-4 gap-2">
-        <h3 className="font-display italic text-base text-primary-dark leading-snug line-clamp-2">
+        <h3 className="font-display font-extrabold text-base text-primary-dark leading-snug line-clamp-2">
           {story.title}
         </h3>
         <p className="text-xs text-text-secondary leading-relaxed line-clamp-2 flex-1">

@@ -85,7 +85,7 @@ function NewCodeForm({ onCreated }: { onCreated: (c: AccessCode) => void }) {
         type="submit"
         disabled={saving}
         className="px-4 py-2 rounded-xl text-sm font-semibold text-white transition-opacity disabled:opacity-50"
-        style={{ background: "#2d5b9f" }}
+        style={{ background: "#0A3FB8" }}
       >
         {saving ? "Generando…" : "Generar código"}
       </button>
@@ -382,7 +382,7 @@ export default function CodigosPage() {
             <button
               onClick={() => setPanel(panel === "single" ? "none" : "single")}
               className="px-4 py-2 rounded-xl text-sm font-semibold text-white transition-opacity"
-              style={{ background: "#2d5b9f" }}
+              style={{ background: "#0A3FB8" }}
             >
               + Nuevo código
             </button>
@@ -433,9 +433,9 @@ export default function CodigosPage() {
               onClick={() => setFilterStatus(f)}
               className="px-3 py-1.5 rounded-full text-xs font-medium border transition-colors"
               style={{
-                borderColor: filterStatus === f ? "#2d5b9f" : "#E5E7EB",
+                borderColor: filterStatus === f ? "#0A3FB8" : "#E5E7EB",
                 background: filterStatus === f ? "#EBF2FF" : "white",
-                color: filterStatus === f ? "#2d5b9f" : "#6B7280",
+                color: filterStatus === f ? "#0A3FB8" : "#6B7280",
               }}
             >
               {f === "all" ? "Todos" : f === "active" ? "Activos" : "Inactivos"}

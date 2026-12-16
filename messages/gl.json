@@ -21,7 +21,10 @@
     "characters_section": "Personaxes",
     "characters_empty": "Os personaxes que crees gardaranse aquí.",
     "create_new": "+ Crear nova historia",
-    "hero_image_alt": "Libro máxico de contos"
+    "hero_image_alt": "Libro máxico de contos",
+    "xmas_title": "Este Nadal,\nagasállalle a túa voz",
+    "xmas_subtitle": "Crea un conto personalizado para lerlle ao teu bebé.",
+    "xmas_image_alt": "Estrela dourada sobre un libro aberto e o hospital nevado"
   },
   "access": {
     "tagline": "O voso refuxio de historias personalizadas",

@@ -21,7 +21,10 @@
     "characters_section": "Personajes",
     "characters_empty": "Los personajes que crees se guardarán aquí.",
     "create_new": "+ Crear nuevo cuento",
-    "hero_image_alt": "Libro mágico de cuentos"
+    "hero_image_alt": "Libro mágico de cuentos",
+    "xmas_title": "Esta Navidad,\nregálale tu voz",
+    "xmas_subtitle": "Crea un cuento personalizado para leerle a tu bebé.",
+    "xmas_image_alt": "Estrella dorada sobre un libro abierto y el hospital nevado"
   },
   "access": {
     "tagline": "Tu refugio de historias personalizadas",

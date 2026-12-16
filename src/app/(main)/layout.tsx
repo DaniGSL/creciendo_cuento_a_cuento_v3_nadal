@@ -28,8 +28,8 @@ export default async function MainLayout({
       {needsLanguageOnboarding && <LanguageOnboarding />}
       <Nav />
       {/* Mobile top bar — only visible on small screens */}
-      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-12 border-b border-black/5" style={{ background: "rgba(255,255,255,0.85)", backdropFilter: "blur(8px)" }}>
-        <span className="font-display italic text-primary-dark text-sm">Creciendo Cuento a Cuento</span>
+      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-14 glass border-b border-[#D6E6FB]">
+        <span className="font-display font-extrabold text-text-primary text-lg">Creciendo Cuento a Cuento</span>
         <LangSelector />
       </div>
       <main className="flex-1 pb-20 md:pb-0">{children}</main>

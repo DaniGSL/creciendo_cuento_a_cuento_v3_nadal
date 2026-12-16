@@ -25,7 +25,7 @@ export default async function GenerarPage({
         <span className="absolute top-10 right-24 text-xl opacity-15 select-none hidden md:block">
           ✦
         </span>
-        <h1 className="font-display italic text-3xl md:text-4xl text-primary-dark mb-2">
+        <h1 className="font-display font-extrabold text-3xl md:text-4xl text-primary-dark mb-2">
           {t("page_title")}
         </h1>
         <p className="text-text-secondary text-sm md:text-base max-w-md mx-auto">

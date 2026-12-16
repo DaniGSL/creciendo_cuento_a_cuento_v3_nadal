@@ -119,7 +119,7 @@ export default function AdminPerfiles() {
                 onClick={() => setStatus(s)}
                 className="px-3 py-1.5 transition-colors"
                 style={{
-                  background: status === s ? "#1E3A5F" : "#fff",
+                  background: status === s ? "#0B1F73" : "#fff",
                   color:      status === s ? "#fff"    : "#374151",
                 }}
               >

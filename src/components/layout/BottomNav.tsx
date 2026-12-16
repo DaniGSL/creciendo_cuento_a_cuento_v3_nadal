@@ -70,7 +70,7 @@ export default function BottomNav() {
   return (
     <>
       {/* Bottom tab bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-black/5">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-[#D6E6FB]">
         <div className="flex items-center justify-around h-16 px-2">
           {TABS.map(({ href, label, icon }) => {
             const active = pathname === href;
@@ -82,7 +82,7 @@ export default function BottomNav() {
               >
                 <span
                   className={`flex items-center justify-center w-8 h-8 rounded-full transition-colors ${
-                    active ? "bg-primary/15" : ""
+                    active ? "bg-chip" : ""
                   }`}
                 >
                   <svg
@@ -93,16 +93,16 @@ export default function BottomNav() {
                     viewBox="0 0 24 24"
                     stroke="currentColor"
                     strokeWidth={active ? 2 : 1.5}
-                    style={{ color: active ? "var(--color-primary-dark)" : "var(--color-text-secondary)" }}
+                    style={{ color: active ? "var(--color-primary)" : "var(--color-text-secondary)" }}
                   >
                     {icon}
                   </svg>
                 </span>
                 <span
-                  className="text-[10px] font-medium"
+                  className="text-[11px] font-bold"
                   style={{
                     color: active
-                      ? "var(--color-primary-dark)"
+                      ? "var(--color-primary)"
                       : "var(--color-text-secondary)",
                   }}
                 >

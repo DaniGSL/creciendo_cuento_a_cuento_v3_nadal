@@ -21,7 +21,10 @@
     "characters_section": "Personnages",
     "characters_empty": "Les personnages que vous créerez seront sauvegardés ici.",
     "create_new": "+ Créer une nouvelle histoire",
-    "hero_image_alt": "Livre magique d'histoires"
+    "hero_image_alt": "Livre magique d'histoires",
+    "xmas_title": "Ce Noël,\noffrez-lui votre voix",
+    "xmas_subtitle": "Créez une histoire personnalisée à lire à votre bébé.",
+    "xmas_image_alt": "Étoile dorée au-dessus d'un livre ouvert et de l'hôpital enneigé"
   },
   "access": {
     "tagline": "Votre refuge d'histoires personnalisées",

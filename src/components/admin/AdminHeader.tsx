@@ -31,7 +31,7 @@ export default function AdminHeader() {
     <header
       className="sticky top-0 z-40 border-b"
       style={{
-        background: "#1E3A5F",
+        background: "#0B1F73",
         borderColor: "rgba(255,255,255,0.1)",
       }}
     >

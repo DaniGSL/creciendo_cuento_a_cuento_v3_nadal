@@ -48,10 +48,10 @@ export default function LangSelector() {
         onClick={() => setOpen((v) => !v)}
         disabled={saving}
         className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-sm transition-colors hover:bg-surface-low disabled:opacity-50"
-        style={{ color: "var(--color-text-secondary)" }}
+        style={{ color: "var(--color-text-primary)" }}
         aria-label="Cambiar idioma"
       >
-        <span className="font-medium text-xs">{current.label}</span>
+        <span className="font-bold text-sm md:text-base">{current.label}</span>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="12"
