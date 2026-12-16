@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/* ─── Design Tokens ────────────────────────────────────────────────── */
+@theme inline {
+  /* Colors */
+  --color-primary:         #7DA7F0;
+  --color-primary-dark:    #2d5b9f;
+  --color-secondary:       #98D8AA;
+  --color-tertiary:        #F9D976;
+  --color-neutral:         #FDFCFB;
+  --color-surface-low:     #f1f1f0;
+  --color-surface-card:    #ffffff;
+  --color-text-primary:    #1E3A5F;
+  --color-text-secondary:  #6B7280;
+  --color-danger:          #F24949;
+
+  /* Fonts */
+  --font-display: var(--font-noto-serif);
+  --font-body:    var(--font-plus-jakarta);
+
+  /* Border radius */
+  --radius-pill: 3rem;
+
+  /* Shadows */
+  --shadow-ambient: 0 12px 32px rgba(46, 47, 47, 0.06);
+}
+
+/* ─── Base styles ──────────────────────────────────────────────────── */
+:root {
+  --background: #FDFCFB;
+  --foreground: #1E3A5F;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plus-jakarta, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Remove default dark mode — design is light only */
+
+/* ─── Typography helpers ───────────────────────────────────────────── */
+.font-display {
+  font-family: var(--font-noto-serif, Georgia, serif);
+}
+
+/* ─── Glassmorphism utility ────────────────────────────────────────── */
+.glass {
+  background: rgba(253, 252, 251, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* ─── RTL support ──────────────────────────────────────────────────── */
+[dir="rtl"] body {
+  font-family: "Noto Naskh Arabic", var(--font-plus-jakarta), sans-serif;
+}
