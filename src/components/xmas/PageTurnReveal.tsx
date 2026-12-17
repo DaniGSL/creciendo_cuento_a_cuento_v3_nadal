@@ -14,7 +14,7 @@ import { useLayoutEffect, useRef, useState } from "react";
  * línea de pliegue es la mediatriz entre la esquina original y su posición
  * actual. La parte de la hoja que queda tras el pliegue se recorta (clip-path)
  * y se muestra reflejada (matrix) con el reverso de papel. Un
- * requestAnimationFrame de ~1 s actualiza unos pocos estilos por fotograma.
+ * requestAnimationFrame de 2 s actualiza unos pocos estilos por fotograma.
  *
  * - Se pinta DESPUÉS de que el inicio ya está cargado: no retrasa la navegación.
  * - pointer-events: none → nunca impide tocar la página.
@@ -25,7 +25,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 const FLAG = "xmas-page-turn";
 /** Si la navegación tarda más que esto, ya no tiene sentido animar. */
 const MAX_AGE_MS = 15_000;
-const DURATION_MS = 1000;
+const DURATION_MS = 2000;
 /** Cuánto sube la esquina (fracción de la altura) a mitad del giro. */
 const LIFT = 0.35;
 
@@ -76,7 +76,8 @@ const toClip = (poly: Pt[]) =>
     ? EMPTY_CLIP
     : `polygon(${poly.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",")})`;
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// Aceleración suave tipo seno: arranca y se posa sin brusquedad (más natural a 2 s)
+const ease = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
 export default function PageTurnReveal() {
   const [show, setShow] = useState(false);
