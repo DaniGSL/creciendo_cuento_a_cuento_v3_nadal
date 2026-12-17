@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import GoldSeal from "@/components/xmas/GoldSeal";
+import { requestPageTurn } from "@/components/xmas/PageTurnReveal";
 
 export default function AccesoPage() {
   const router = useRouter();
@@ -40,6 +41,8 @@ export default function AccesoPage() {
         return;
       }
 
+      // El inicio se descubre pasando la página como en un libro
+      requestPageTurn();
       router.push("/");
       router.refresh();
     } catch {

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { Story, StoryCharacter, StoryGenre, StoryLanguage, ReadingLevel } from "@/types/database";
 import CharacterManager from "@/components/character/CharacterManager";
 import GenreCard from "./GenreCard";
+import SantaSleigh from "@/components/xmas/SantaSleigh";
 import { GENRES, GENRE_KEY_MAP } from "@/lib/utils/genre";
 import { LOCATIONS } from "@/lib/utils/location";
 import { READING_LEVEL_CONFIG, READING_LEVEL_KEY_MAP } from "@/lib/utils/reading-level";
@@ -606,6 +607,7 @@ export default function StoryForm({
             {/* Generate button */}
             {isGenerating ? (
               <div className="text-center py-4">
+                <SantaSleigh />
                 <div className="inline-flex items-center gap-3 text-text-secondary">
                   <svg
                     className="animate-spin h-5 w-5"

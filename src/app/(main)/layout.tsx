@@ -5,6 +5,7 @@ import Nav from "@/components/layout/Nav";
 import BottomNav from "@/components/layout/BottomNav";
 import LangSelector from "@/components/layout/LangSelector";
 import LanguageOnboarding from "@/components/layout/LanguageOnboarding";
+import PageTurnReveal from "@/components/xmas/PageTurnReveal";
 
 export default async function MainLayout({
   children,
@@ -34,6 +35,7 @@ export default async function MainLayout({
       </div>
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
       <BottomNav />
+      <PageTurnReveal />
     </div>
   );
 }
