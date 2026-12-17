@@ -55,3 +55,35 @@ export async function verifyAdminToken(
     return null;
   }
 }
+
+// ─── Modo edición para profesionales ───────────────────────────────────
+// Tras introducir la contraseña de profesionales se emite una cookie corta,
+// ligada al perfil en el que se desbloqueó, para no dejar la edición abierta
+// en el dispositivo de una familia.
+export const EDITOR_COOKIE_NAME = "ccc_editor";
+export const EDITOR_SESSION_SECONDS = 60 * 60; // 1 hora
+
+export interface EditorPayload {
+  role: "editor";
+  profileId: string;
+}
+
+export async function signEditorToken(profileId: string): Promise<string> {
+  return new SignJWT({ role: "editor", profileId })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${EDITOR_SESSION_SECONDS}s`)
+    .sign(getSecret());
+}
+
+export async function verifyEditorToken(
+  token: string,
+  profileId: string
+): Promise<boolean> {
+  try {
+    const { payload } = await jwtVerify(token, getSecret());
+    return payload.role === "editor" && payload.profileId === profileId;
+  } catch {
+    return false;
+  }
+}

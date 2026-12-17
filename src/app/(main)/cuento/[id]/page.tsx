@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { getSession } from "@/lib/auth/session";
 import { createServerClient } from "@/lib/supabase/server";
 import StoryReader from "@/components/story/StoryReader";
+import { hasEditorAccess } from "@/lib/auth/editor";
 import type { Story } from "@/types/database";
 
 type Props = { params: Promise<{ id: string }> };
@@ -63,11 +64,14 @@ export default async function CuentoPage({ params }: Props) {
     }
   }
 
+  const editorUnlocked = await hasEditorAccess(session!.profileId);
+
   return (
     <StoryReader
       story={story}
       sagaLength={sagaLength}
       isLastChapter={isLastChapter}
+      editorUnlocked={editorUnlocked}
     />
   );
 }

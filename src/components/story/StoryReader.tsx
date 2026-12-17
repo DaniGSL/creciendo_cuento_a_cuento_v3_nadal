@@ -9,6 +9,10 @@ import { getGenreStyle, GENRE_KEY_MAP } from "@/lib/utils/genre";
 import { READING_LEVEL_KEY_MAP } from "@/lib/utils/reading-level";
 import DownloadPDFButton from "@/components/story/DownloadPDFButton";
 import SendEmailButton from "@/components/story/SendEmailButton";
+import {
+  ProfessionalEditAccess,
+  StoryEditForm,
+} from "@/components/story/ProfessionalEditor";
 
 const STORY_LANGUAGE_KEY_MAP: Record<StoryLanguage, string> = {
   "español":   "lang_espanol",
@@ -28,16 +32,24 @@ interface StoryReaderProps {
   story: Story;
   sagaLength: number;
   isLastChapter: boolean;
+  editorUnlocked: boolean;
 }
 
 export default function StoryReader({
-  story,
+  story: initialStory,
   sagaLength,
   isLastChapter,
+  editorUnlocked,
 }: StoryReaderProps) {
   const router = useRouter();
   const tStory = useTranslations("story");
   const tGen = useTranslations("generate");
+
+  // ── Edición para profesionales ───────────────────────────────────────
+  const [story, setStory] = useState<Story>(initialStory);
+  const [editorAccess, setEditorAccess] = useState(editorUnlocked);
+  const [editing, setEditing] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
 
   const [isFavorite, setIsFavorite] = useState(story.is_favorite);
   const [rating, setRating] = useState<number | null>(story.rating);
@@ -183,6 +195,21 @@ export default function StoryReader({
           )}
         </div>
 
+        {editing ? (
+          <StoryEditForm
+            story={story}
+            isRtl={isRtl}
+            onCancel={() => setEditing(false)}
+            onSaved={(updated) => {
+              setStory(updated);
+              setEditing(false);
+              setSavedNotice(true);
+              router.refresh();
+            }}
+            onEditorExpired={() => setEditorAccess(false)}
+          />
+        ) : (
+        <>
         {/* Title */}
         <div className="px-6 pt-6 pb-4">
           <h1 className="font-display font-extrabold text-2xl md:text-3xl text-primary-dark leading-snug">
@@ -240,6 +267,16 @@ export default function StoryReader({
           </div>
         </div>
 
+        {savedNotice && (
+          <p
+            role="status"
+            className="mx-6 mb-4 rounded-xl px-4 py-2.5 text-sm"
+            style={{ background: "rgba(95,167,119,0.12)", color: "#2F6B43" }}
+          >
+            {tStory("edit_saved")}
+          </p>
+        )}
+
         <hr className="border-black/5 mx-6" />
 
         {/* Story content */}
@@ -254,6 +291,8 @@ export default function StoryReader({
             {story.content}
           </div>
         </div>
+        </>
+        )}
 
         {/* Characters used */}
         {story.characters.length > 0 && (
@@ -306,6 +345,19 @@ export default function StoryReader({
           {tStory("create_another")}
         </Link>
       </div>
+
+      {/* Edición para profesionales (protegida con contraseña) */}
+      {!editing && (
+        <ProfessionalEditAccess
+          unlocked={editorAccess}
+          onUnlocked={() => setEditorAccess(true)}
+          onStartEdit={() => {
+            setSavedNotice(false);
+            setEditing(true);
+          }}
+          onLocked={() => setEditorAccess(false)}
+        />
+      )}
 
       {/* Modal — invitación a valorar */}
       {showRateModal && (
