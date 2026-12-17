@@ -187,68 +187,41 @@ body {
   z-index: 80;
   pointer-events: none;
   overflow: hidden;
-  perspective: 1200px;
-  perspective-origin: 50% 50%;
 }
+/* En árabe/urdu el lomo está a la derecha: se refleja toda la capa */
+[dir="rtl"] .page-turn { transform: scaleX(-1); }
 .page-turn__shade {
   position: absolute;
   inset: 0;
-  background: rgba(11, 31, 115, 0.35);
-  animation: xmas-shade-out 900ms ease-out forwards;
-}
-.page-turn__leaf {
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  will-change: transform;
-  animation: xmas-page-turn 900ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
-}
-[dir="rtl"] .page-turn__leaf {
-  transform-origin: right center;
-  animation-name: xmas-page-turn-rtl;
+  background: rgb(11, 31, 115);
+  opacity: 0.35;
 }
 .page-turn__front,
-.page-turn__back {
+.page-turn__flap {
   position: absolute;
   inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
 }
-/* Sombra de la curva junto al borde libre de la hoja */
-.page-turn__front::after {
-  content: "";
+/* Reverso de la hoja: papel, más oscuro junto al pliegue */
+.page-turn__flap {
+  transform-origin: 0 0;
+  background: linear-gradient(90deg, #FFFCF3 0%, #F6EEDB 70%, #E6D9B8 100%);
+  box-shadow: inset 0 0 60px rgba(120, 90, 30, 0.18);
+}
+/* Sombra a lo largo del pliegue (franja centrada en la línea) */
+.page-turn__fold {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to left, rgba(5, 20, 90, 0.5), transparent 45%);
-  opacity: 0;
-  animation: xmas-curl-shadow 900ms ease-in forwards;
-}
-[dir="rtl"] .page-turn__front::after {
-  background: linear-gradient(to right, rgba(5, 20, 90, 0.5), transparent 45%);
-}
-/* Reverso: papel de libro */
-.page-turn__back {
-  transform: rotateY(180deg);
-  box-shadow: inset 0 0 40px rgba(120, 90, 30, 0.25);
-  background: linear-gradient(90deg, #EFE4C8 0%, #FFFCF3 55%, #F4EBD6 100%);
-}
-/* El borde libre se aleja y la hoja se pliega sobre el lomo */
-@keyframes xmas-page-turn {
-  0%   { transform: rotateY(0deg); }
-  80%  { opacity: 1; }
-  100% { transform: rotateY(115deg); opacity: 0; }
-}
-@keyframes xmas-page-turn-rtl {
-  0%   { transform: rotateY(0deg); }
-  80%  { opacity: 1; }
-  100% { transform: rotateY(-115deg); opacity: 0; }
-}
-@keyframes xmas-curl-shadow {
-  to { opacity: 1; }
-}
-@keyframes xmas-shade-out {
-  to { opacity: 0; }
+  top: 0;
+  left: 0;
+  width: 70px;
+  height: 400vmax;
+  margin: -200vmax 0 0 -35px;
+  transform-origin: 35px 200vmax;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(5, 20, 90, 0.28) 46%,
+    rgba(255, 255, 255, 0.35) 52%,
+    rgba(5, 20, 90, 0.12) 60%,
+    transparent 100%);
 }
 
 /* ── Trineo de Papá Noel mientras se genera el cuento (SantaSleigh) ── */
@@ -321,7 +294,7 @@ body {
   position: absolute;
   width: 11px;
   height: 15px;
-  margin-inline-start: -5.5px;
+  margin-left: -5.5px;
   border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%;
   background: #D3DEF2;
   box-shadow: inset -2px -2px 0 rgba(11, 31, 115, 0.08);

@@ -2,8 +2,9 @@
  * Barra de progreso del formulario como guirnalda navideña: un cable con
  * bombillas que se van encendiendo a medida que se avanza de paso.
  *
- * Solo HTML/CSS (estilos .garland-* en globals.css). En RTL se enciende de
- * derecha a izquierda porque el contenedor sigue la dirección del documento.
+ * Solo HTML/CSS (estilos .garland-* en globals.css). Siempre se enciende de
+ * izquierda a derecha, también en árabe/urdu (decisión de Dani: el idioma del
+ * cuento se elige más adelante en el propio formulario).
  * Con prefers-reduced-motion las luces se encienden sin parpadeo.
  */
 
@@ -25,6 +26,7 @@ export default function StepGarland({ progress, label }: { progress: number; lab
   return (
     <div
       className="garland"
+      dir="ltr"
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={100}
@@ -44,7 +46,7 @@ export default function StepGarland({ progress, label }: { progress: number; lab
             className={`garland__bulb${on ? " is-on" : ""}`}
             style={
               {
-                insetInlineStart: `${((i + 0.5) / BULBS) * 100}%`,
+                left: `${((i + 0.5) / BULBS) * 100}%`,
                 top: `${SAG + 4}px`,
                 "--bulb": color,
                 // Al encender, las bombillas se van prendiendo una tras otra
