@@ -31,7 +31,17 @@ ANTHROPIC_API_KEY=
 JWT_SECRET=
 RESEND_API_KEY=
 ADMIN_CODE=
+GEMINI_API_KEY=        # imagen de portada (Nano Banana); sin ella, PDF sin imagen
+GEMINI_IMAGE_MODEL=    # opcional, por defecto gemini-3.1-flash-image
 ```
+
+## Imagen de portada (Nano Banana)
+
+Al guardar un cuento, `after()` genera en segundo plano una ilustración para la portada del PDF
+(`src/lib/cover/`). Claude Haiku convierte el cuento en una escena en inglés sin nombres ni texto
+(el cuento no se envía a Google) y Gemini dibuja la imagen, que se guarda en el bucket privado
+`story-covers` de Supabase (migración 009). Si al exportar el PDF aún no existe, el navegador la
+pide a `POST /api/stories/[id]/cover`. Máximo 2 intentos por cuento; si falla, el PDF sale sin imagen.
 
 ## Arquitectura de generación de cuentos
 
