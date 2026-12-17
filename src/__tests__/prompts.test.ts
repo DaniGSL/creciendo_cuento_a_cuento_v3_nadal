@@ -113,6 +113,18 @@ describe("buildUserPrompt", () => {
     expect(infantil).toContain("6 páginas");
   });
 
+  it("corto, normal y largo piden unas 4, 6 y 8 páginas", () => {
+    const words = (p: string) => Number(p.match(/LONGITUD: Aproximadamente (\d+)/)?.[1]);
+    const corto = buildUserPrompt({ ...BASE_PARAMS, length: "corto" });
+    const normal = buildUserPrompt({ ...BASE_PARAMS, length: "normal" });
+    const largo = buildUserPrompt({ ...BASE_PARAMS, length: "largo" });
+    expect(corto).toContain("4 páginas");
+    expect(normal).toBe(buildUserPrompt(BASE_PARAMS));
+    expect(largo).toContain("8 páginas");
+    expect(words(corto)).toBeLessThan(words(normal));
+    expect(words(normal)).toBeLessThan(words(largo));
+  });
+
   it("ignora los minutos que pueda enviar un cliente antiguo", () => {
     const old = buildUserPrompt({ ...BASE_PARAMS, readingTime: 20 });
     expect(old).toBe(buildUserPrompt(BASE_PARAMS));

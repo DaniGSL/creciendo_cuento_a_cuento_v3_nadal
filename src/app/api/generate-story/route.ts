@@ -56,7 +56,8 @@ const GenerateStorySchema = z.object({
     "secundaria",
     "adulto",
   ]),
-  // Ya no se elige: la extensión es fija (~6 páginas). Se acepta por compatibilidad.
+  length: z.enum(["corto", "normal", "largo"]).default("normal"),
+  // Ya no se usa (la extensión va por `length`). Se acepta por compatibilidad.
   readingTime: z.number().int().min(2).max(20).optional(),
   instructions: z.string().max(600).trim().optional(),
   continueFromStoryId: z.string().uuid().optional(),
@@ -95,7 +96,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { genre, location, readingLevel, instructions } =
+  const { genre, location, readingLevel, length, instructions } =
     parsed.data;
   let { characters, language } = parsed.data;
 
@@ -180,6 +181,7 @@ export async function POST(request: NextRequest) {
     location,
     language,
     readingLevel,
+    length,
     instructions,
     sagaContext,
   });
