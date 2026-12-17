@@ -2,7 +2,12 @@
  * wordlist.ts — Spanish word list and access-code generator for the admin panel.
  * Words are chosen without accents so families can type them easily.
  * Format: PALABRA-PALABRA-PALABRA-NNNN
+ *
+ * Usa el generador de azar criptográfico (crypto.randomInt): los códigos
+ * son la única llave de cada familia, así que no deben ser predecibles.
  */
+
+import { randomInt } from "crypto";
 
 export const WORDS: readonly string[] = [
   "LUNA",    "SOL",    "MAR",    "CIELO",  "NUBE",   "VIENTO",  "AGUA",   "FUEGO",
@@ -21,7 +26,7 @@ export const WORDS: readonly string[] = [
  */
 export function generateCode(): string {
   const selected = pickDistinct([...WORDS], 3);
-  const digits = String(1000 + Math.floor(Math.random() * 9000));
+  const digits = String(randomInt(1000, 10000));
   return [...selected, digits].join("-");
 }
 
@@ -50,7 +55,7 @@ function pickDistinct<T>(arr: T[], n: number): T[] {
   const pool = [...arr];
   const result: T[] = [];
   for (let i = 0; i < n && pool.length > 0; i++) {
-    const idx = Math.floor(Math.random() * pool.length);
+    const idx = randomInt(pool.length);
     result.push(pool[idx]);
     pool.splice(idx, 1);
   }

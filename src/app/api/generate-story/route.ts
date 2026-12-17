@@ -57,11 +57,12 @@ const GenerateStorySchema = z.object({
     "adulto",
   ]),
   length: z.enum(["corto", "normal", "largo"]).default("normal"),
-  // Ya no se usa (la extensión va por `length`). Se acepta por compatibilidad.
-  readingTime: z.number().int().min(2).max(20).optional(),
   instructions: z.string().max(600).trim().optional(),
   continueFromStoryId: z.string().uuid().optional(),
 });
+
+const KEEP_ALIVE = new TextEncoder().encode(": ping\n\n");
+const KEEP_ALIVE_MS = 15_000;
 
 function sseEvent(data: Record<string, unknown>): Uint8Array {
   return new TextEncoder().encode(`data: ${JSON.stringify(data)}\n\n`);
@@ -200,6 +201,18 @@ export async function POST(request: NextRequest) {
 
   const stream = new ReadableStream({
     async start(controller) {
+      // El texto NO se envía al navegador mientras se escribe: solo llega a
+      // la familia cuando el revisor lo ha aprobado (y ahorra datos en el
+      // móvil). Para que la conexión no se corte por inactividad se manda un
+      // comentario SSE vacío cada pocos segundos, que el navegador ignora.
+      const keepAlive = setInterval(() => {
+        try {
+          controller.enqueue(KEEP_ALIVE);
+        } catch {
+          clearInterval(keepAlive);
+        }
+      }, KEEP_ALIVE_MS);
+
       try {
         // Genera un cuento completo por streaming y devuelve el texto.
         const generateOnce = async (): Promise<string> => {
@@ -216,7 +229,6 @@ export async function POST(request: NextRequest) {
               event.delta.type === "text_delta"
             ) {
               fullText += event.delta.text;
-              controller.enqueue(sseEvent({ chunk: event.delta.text }));
             }
           }
           return fullText;
@@ -336,6 +348,7 @@ export async function POST(request: NextRequest) {
         controller.enqueue(sseEvent({ error: "Error interno del servidor" }));
         controller.close();
       } finally {
+        clearInterval(keepAlive);
         resolveCoverJob(null); // sin efecto si ya se resolvió con el id
       }
     },

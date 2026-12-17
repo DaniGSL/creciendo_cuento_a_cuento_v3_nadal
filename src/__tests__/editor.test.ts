@@ -2,13 +2,12 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   checkEditPassword,
   attemptKeys,
-  nextFailedState,
-  remainingLockMs,
   MAX_FAILED_ATTEMPTS,
   ATTEMPT_WINDOW_MS,
   LOCKOUT_MS,
-  type AttemptRow,
+  EDITOR_ATTEMPT_POLICY as P,
 } from "@/lib/auth/editor";
+import { nextFailedState, remainingLockMs, type AttemptRow } from "@/lib/auth/attempts";
 import { signEditorToken, verifyEditorToken } from "@/lib/auth/jwt";
 
 const PROFILE = "11111111-1111-1111-1111-111111111111";
@@ -55,18 +54,18 @@ describe("nextFailedState / remainingLockMs", () => {
   it("locks after MAX_FAILED_ATTEMPTS failures within the window", () => {
     let row: AttemptRow | undefined;
     for (let i = 1; i < MAX_FAILED_ATTEMPTS; i++) {
-      row = nextFailedState("k", row, now + i * 1000);
+      row = nextFailedState("k", row, now + i * 1000, P);
       expect(remainingLockMs(row, now + i * 1000)).toBe(0);
     }
-    row = nextFailedState("k", row, now + 10_000);
+    row = nextFailedState("k", row, now + 10_000, P);
     expect(remainingLockMs(row, now + 10_000)).toBe(LOCKOUT_MS);
     expect(remainingLockMs(row, now + 10_000 + LOCKOUT_MS)).toBe(0);
   });
 
   it("restarts the count when the window has expired", () => {
     let row: AttemptRow | undefined;
-    for (let i = 1; i < MAX_FAILED_ATTEMPTS; i++) row = nextFailedState("k", row, now);
-    row = nextFailedState("k", row, now + ATTEMPT_WINDOW_MS + 1);
+    for (let i = 1; i < MAX_FAILED_ATTEMPTS; i++) row = nextFailedState("k", row, now, P);
+    row = nextFailedState("k", row, now + ATTEMPT_WINDOW_MS + 1, P);
     expect(row.failed_count).toBe(1);
     expect(remainingLockMs(row, now + ATTEMPT_WINDOW_MS + 1)).toBe(0);
   });

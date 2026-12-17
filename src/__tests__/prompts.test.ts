@@ -125,11 +125,6 @@ describe("buildUserPrompt", () => {
     expect(words(normal)).toBeLessThan(words(largo));
   });
 
-  it("ignora los minutos que pueda enviar un cliente antiguo", () => {
-    const old = buildUserPrompt({ ...BASE_PARAMS, readingTime: 20 });
-    expect(old).toBe(buildUserPrompt(BASE_PARAMS));
-  });
-
   it("ajusta las palabras al idioma (en ruso o árabe caben menos por página)", () => {
     const ru = buildUserPrompt({ ...BASE_PARAMS, language: "ruso" });
     const ar = buildUserPrompt({ ...BASE_PARAMS, language: "árabe" });

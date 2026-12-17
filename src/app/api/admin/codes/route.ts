@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createServerClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/admin";
 import { encryptLabel, decryptLabel } from "@/lib/auth/hash";
-import { generateCodes } from "@/lib/admin/wordlist";
+import { generateCode, generateCodes } from "@/lib/admin/wordlist";
 
 // ─── GET — list all codes ─────────────────────────────────────────────────────
 
@@ -123,7 +123,6 @@ export async function POST(request: NextRequest) {
 
       // Retry up to 5 times to get a unique code
       let code: string | null = null;
-      const { generateCode } = await import("@/lib/admin/wordlist");
 
       for (let attempt = 0; attempt < 5; attempt++) {
         const candidate = generateCode();

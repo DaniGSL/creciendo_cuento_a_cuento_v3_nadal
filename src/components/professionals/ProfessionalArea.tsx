@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import type { LinkableStory, Patient } from "@/types/patients";
 import { BED_MAX, MAX_REVIEWERS, NAME_MAX, REVIEWER_MAX } from "@/lib/professionals/patients";
 
-type Status = "locked" | "loading" | "ready" | "not_ready" | "error";
+type Status = "locked" | "loading" | "ready" | "error";
 
 const fieldClass =
   "w-full px-3 py-2 rounded-xl border-2 border-transparent text-sm bg-surface-low text-text-primary placeholder:text-text-secondary outline-none focus:border-[var(--color-primary)]";
@@ -343,8 +343,6 @@ export default function ProfessionalArea({ initialUnlocked }: { initialUnlocked:
       if (res.status === 403 || res.status === 401) {
         setStatus("locked");
         setMessage(t("session_expired"));
-      } else if (res.status === 503 && data.error === "not_ready") {
-        setStatus("not_ready");
       } else if (data.error === "too_many_reviewers") {
         setMessage(t("too_many_reviewers", { max: MAX_REVIEWERS }));
       } else if (data.error === "already_linked") {
@@ -445,7 +443,6 @@ export default function ProfessionalArea({ initialUnlocked }: { initialUnlocked:
 
       {status === "locked" && <UnlockForm onUnlocked={() => { setMessage(null); setStatus("loading"); }} />}
       {status === "loading" && <p className="text-center text-sm text-text-secondary">{t("loading")}</p>}
-      {status === "not_ready" && <p className="text-center text-sm text-text-secondary">{t("not_ready")}</p>}
       {status === "error" && <p className="text-center text-sm text-text-secondary">{t("error")}</p>}
 
       {status === "ready" && (

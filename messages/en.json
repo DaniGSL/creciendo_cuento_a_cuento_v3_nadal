@@ -278,7 +278,6 @@
     "unlock_subtitle": "Enter the professionals password (the same one used to edit stories).",
     "lock": "Close area",
     "loading": "Loading…",
-    "not_ready": "The professionals area is not enabled yet. Please tell the platform administrator.",
     "error": "Something went wrong. Please try again.",
     "session_expired": "The professionals session has expired. Enter the password again.",
     "add_title": "Add patient",

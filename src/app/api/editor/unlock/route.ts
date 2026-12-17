@@ -9,23 +9,24 @@ import {
 import {
   attemptKeys,
   checkEditPassword,
+  EDITOR_ATTEMPT_POLICY,
+  isEditPasswordConfigured,
+} from "@/lib/auth/editor";
+import {
   clearFailures,
   clientIp,
   getLockout,
-  isEditPasswordConfigured,
+  lockedBody,
   registerFailure,
-} from "@/lib/auth/editor";
+} from "@/lib/auth/attempts";
 
 const UnlockSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
 function lockedResponse(ms: number) {
-  const minutes = Math.max(1, Math.ceil(ms / 60000));
-  return NextResponse.json(
-    { error: "locked", minutes },
-    { status: 429, headers: { "Retry-After": String(Math.ceil(ms / 1000)) } }
-  );
+  const { body, init } = lockedBody(ms);
+  return NextResponse.json(body, init);
 }
 
 /** Desbloquea la edición de cuentos con la contraseña de profesionales. */
@@ -52,7 +53,7 @@ export async function POST(request: NextRequest) {
     if (!checkEditPassword(parsed.data.password)) {
       // Pequeña espera para frenar aún más la fuerza bruta
       await new Promise((r) => setTimeout(r, 500));
-      const nowLockedMs = await registerFailure(keys);
+      const nowLockedMs = await registerFailure(keys, EDITOR_ATTEMPT_POLICY);
       if (nowLockedMs > 0) return lockedResponse(nowLockedMs);
       return NextResponse.json({ error: "wrong_password" }, { status: 401 });
     }

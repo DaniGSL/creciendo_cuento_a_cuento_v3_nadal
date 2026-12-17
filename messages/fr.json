@@ -278,7 +278,6 @@
     "unlock_subtitle": "Saisis le mot de passe des professionnels (le même que pour modifier les contes).",
     "lock": "Fermer l'espace",
     "loading": "Chargement…",
-    "not_ready": "L'espace professionnels n'est pas encore activé. Préviens la personne qui administre la plateforme.",
     "error": "Une erreur s'est produite. Réessaie.",
     "session_expired": "La session professionnels a expiré. Saisis à nouveau le mot de passe.",
     "add_title": "Ajouter un patient",

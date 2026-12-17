@@ -45,7 +45,7 @@ export async function POST(_request: NextRequest, { params }: RouteContext) {
       .eq("profile_id", session.profileId)
       .single();
 
-    // Si falta la migración 009 las columnas no existen: PDF sin imagen.
+    // Cuento inexistente → 404; cualquier otro error → PDF sin imagen.
     if (error || !data) {
       return error?.code === "PGRST116"
         ? NextResponse.json({ error: "No encontrado" }, { status: 404 })
