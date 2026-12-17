@@ -10,7 +10,7 @@ export default async function ChristmasHero() {
     <section className="xmas-sky relative overflow-hidden text-white">
       <div className="snowfall" aria-hidden="true" />
       <div className="relative max-w-6xl mx-auto px-4 md:px-6 pt-5 md:pt-6 grid md:grid-cols-[1fr_1.15fr] md:items-end gap-2 md:gap-4">
-        <div className="space-y-4 md:space-y-5 md:pb-12">
+        <div className="space-y-4 md:space-y-5 md:self-center md:pb-16">
           <GoldRibbon className="-ml-1" />
           <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[1.05] drop-shadow-sm">
             {t("xmas_title").split("\n").map((line, i) => (
@@ -38,7 +38,7 @@ export default async function ChristmasHero() {
             </Link>
           </div>
         </div>
-        <div className="h-[210px] sm:h-[260px] md:h-[380px] -mx-4 md:mx-0">
+        <div className="h-[210px] sm:h-[260px] md:h-[380px] -mx-4 md:mx-0 mb-4 md:mb-7">
           <ChristmasScene label={t("xmas_image_alt")} />
         </div>
       </div>
