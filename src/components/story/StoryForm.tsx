@@ -20,7 +20,6 @@ interface FormState {
   locationCustom: string;
   language: StoryLanguage;
   readingLevel: ReadingLevel;
-  readingTime: number;
   instructions: string;
 }
 
@@ -57,8 +56,6 @@ const READING_LEVELS: ReadingLevel[] = [
 
 const LEVEL_KEY_MAP = READING_LEVEL_KEY_MAP;
 
-const TIME_OPTIONS = [5, 10, 15, 20];
-
 export default function StoryForm({
   continueFromId = null,
 }: {
@@ -75,7 +72,6 @@ export default function StoryForm({
     locationCustom: "",
     language: "español",
     readingLevel: "primaria_media",
-    readingTime: 10,
     instructions: "",
   });
   const [isGenerating, setIsGenerating] = useState(false);
@@ -172,7 +168,6 @@ export default function StoryForm({
           location: effectiveLocation,
           language: sagaOrigin ? sagaOrigin.language : form.language,
           readingLevel: form.readingLevel,
-          readingTime: form.readingTime,
           ...(form.instructions.trim()
             ? { instructions: form.instructions.trim() }
             : {}),
@@ -482,33 +477,6 @@ export default function StoryForm({
               </div>
             </div>
 
-            {/* Reading time */}
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary mb-2">
-                {t("duration_label")}
-              </p>
-              <div className="flex gap-2">
-                {TIME_OPTIONS.map((t) => {
-                  const active = form.readingTime === t;
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setForm((f) => ({ ...f, readingTime: t }))}
-                      className="flex-1 py-2.5 rounded-xl text-sm font-semibold border-2 transition-all"
-                      style={{
-                        borderColor: active ? "var(--color-primary-dark)" : "var(--color-surface-low)",
-                        background: active ? "var(--color-primary-dark)" : "var(--color-surface-low)",
-                        color: active ? "white" : "var(--color-text-secondary)",
-                      }}
-                    >
-                      {t} min
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* Free-text plot instructions (optional) */}
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary mb-2">
@@ -581,11 +549,6 @@ export default function StoryForm({
                 emoji="🎓"
                 label={t("summary_level")}
                 value={`${t(LEVEL_KEY_MAP[form.readingLevel])} (${READING_LEVEL_CONFIG[form.readingLevel].cefr})`}
-              />
-              <SummaryRow
-                emoji="⏱️"
-                label={t("summary_duration")}
-                value={`~${form.readingTime} ${t("minutes")}`}
               />
               {form.instructions.trim() && (
                 <SummaryRow

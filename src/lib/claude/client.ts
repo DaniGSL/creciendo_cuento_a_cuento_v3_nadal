@@ -15,4 +15,6 @@ export function getAnthropicClient(): Anthropic {
 }
 
 export const STORY_MODEL = "claude-sonnet-4-6";
-export const STORY_MAX_TOKENS = 4000;
+// Margen amplio: un cuento de ~1.250 palabras en árabe, urdu o ruso puede
+// pasar de 4.000 tokens y quedaría cortado.
+export const STORY_MAX_TOKENS = 8000;

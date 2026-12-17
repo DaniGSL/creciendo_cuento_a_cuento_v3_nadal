@@ -4,8 +4,8 @@ import type {
   ReadingLevel,
 } from "@/types/database";
 import {
-  readingTimeToWordCount,
   getLevelInstructions,
+  targetWordCount,
 } from "@/lib/utils/reading-level";
 
 export function buildSystemPrompt(): string {
@@ -54,7 +54,11 @@ export interface BuildUserPromptParams {
   location?: string;
   language: StoryLanguage;
   readingLevel: ReadingLevel;
-  readingTime: number; // minutos
+  /**
+   * Ya no se usa: la extensión es fija (unas 6 páginas de PDF) y depende solo
+   * del idioma. Se mantiene opcional por compatibilidad.
+   */
+  readingTime?: number;
   /** Texto libre de la familia para guiar la trama (opcional). */
   instructions?: string;
   /** Contexto de saga cuando se continúa una historia (opcional). */
@@ -69,11 +73,12 @@ export function buildUserPrompt({
   location,
   language,
   readingLevel,
-  readingTime,
   instructions,
   sagaContext,
 }: BuildUserPromptParams): string {
-  const wordCount = readingTimeToWordCount(readingLevel, readingTime);
+  const wordCount = targetWordCount(language);
+  const minWords = Math.round(wordCount * 0.9);
+  const maxWords = Math.round(wordCount * 1.1);
   const levelInstructions = getLevelInstructions(readingLevel);
   const isRtl = RTL_LANGUAGES.includes(language);
 
@@ -124,7 +129,7 @@ GÉNERO: ${genre}${locationLine}
 
 IDIOMA: ${language}${rtlNote}
 
-LONGITUD: Aproximadamente ${wordCount} palabras (${readingTime} minutos de lectura).
+LONGITUD: Aproximadamente ${wordCount} palabras (entre ${minWords} y ${maxWords}). Es importante respetar esta extensión: el cuento se imprime y debe ocupar unas 6 páginas. Si el nivel de lenguaje pide frases cortas, usa más escenas, diálogos y detalles para llegar a la extensión, sin alargar las frases.
 
 ${levelInstructions}${instructionsBlock}${sagaBlock}`;
 }

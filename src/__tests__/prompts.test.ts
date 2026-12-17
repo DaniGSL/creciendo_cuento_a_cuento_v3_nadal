@@ -12,7 +12,6 @@ const BASE_PARAMS: BuildUserPromptParams = {
   genre: "Aventura",
   language: "español",
   readingLevel: "infantil",
-  readingTime: 5,
 };
 
 // ─── buildSystemPrompt ────────────────────────────────────────────────────────
@@ -105,20 +104,24 @@ describe("buildUserPrompt", () => {
     expect(prompt.length).toBeGreaterThan(50);
   });
 
-  it("word count scales with readingTime", () => {
-    const prompt5 = buildUserPrompt({ ...BASE_PARAMS, readingTime: 5 });
-    const prompt10 = buildUserPrompt({ ...BASE_PARAMS, readingTime: 10 });
-    // 5 min → 300 words, 10 min → 600 words
-    expect(prompt5).toContain("300");
-    expect(prompt10).toContain("600");
+  it("la extensión es la misma para todos los niveles (unas 6 páginas)", () => {
+    const infantil = buildUserPrompt({ ...BASE_PARAMS, readingLevel: "infantil" });
+    const adulto = buildUserPrompt({ ...BASE_PARAMS, readingLevel: "adulto" });
+    const words = (p: string) => p.match(/LONGITUD: Aproximadamente (\d+)/)?.[1];
+    expect(words(infantil)).toBe("1250");
+    expect(words(adulto)).toBe("1250");
+    expect(infantil).toContain("6 páginas");
   });
 
-  it("word count reflects WPM of the chosen level", () => {
-    const adultPrompt = buildUserPrompt({
-      ...BASE_PARAMS,
-      readingLevel: "adulto",
-      readingTime: 10, // 200 wpm × 10 = 2000 words
-    });
-    expect(adultPrompt).toContain("2000");
+  it("ignora los minutos que pueda enviar un cliente antiguo", () => {
+    const old = buildUserPrompt({ ...BASE_PARAMS, readingTime: 20 });
+    expect(old).toBe(buildUserPrompt(BASE_PARAMS));
+  });
+
+  it("ajusta las palabras al idioma (en ruso o árabe caben menos por página)", () => {
+    const ru = buildUserPrompt({ ...BASE_PARAMS, language: "ruso" });
+    const ar = buildUserPrompt({ ...BASE_PARAMS, language: "árabe" });
+    expect(ru).toContain("Aproximadamente 1050 palabras");
+    expect(ar).toContain("Aproximadamente 950 palabras");
   });
 });

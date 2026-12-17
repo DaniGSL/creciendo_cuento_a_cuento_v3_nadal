@@ -1,4 +1,4 @@
-import type { ReadingLevel } from "@/types/database";
+import type { ReadingLevel, StoryLanguage } from "@/types/database";
 
 export interface ReadingLevelConfig {
   wpm: number;
@@ -91,6 +91,38 @@ export const READING_LEVEL_KEY_MAP: Record<ReadingLevel, string> = {
   "secundaria":     "level_secundaria",
   "adulto":         "level_adulto",
 };
+
+/**
+ * Palabras objetivo para que el PDF tenga unas 6 páginas (portada + 5 de cuento).
+ *
+ * Medido con el PDF navideño real: cada página de cuento admite entre ~200 y
+ * ~300 palabras según el idioma (palabras más largas o tipografía más grande
+ * caben menos: alemán, ruso, árabe, urdu). Cada valor cae en el centro de la
+ * franja de 6 páginas, con un pequeño margen porque el modelo suele quedarse
+ * algo corto (~5 %). El nivel de lectura no cambia la extensión, solo el
+ * lenguaje.
+ */
+export const STORY_TARGET_WORDS: Record<StoryLanguage, number> = {
+  español: 1250,
+  catalán: 1250,
+  gallego: 1250,
+  portugués: 1250,
+  francés: 1300,
+  inglés: 1200,
+  holandés: 1150,
+  alemán: 1100,
+  ruso: 1050,
+  árabe: 950,
+  urdu: 1050,
+};
+
+/** Páginas de cuento (sin contar la portada) que buscamos en el PDF. */
+export const STORY_TARGET_PAGES = 5;
+
+/** Palabras objetivo del cuento según el idioma (ver STORY_TARGET_WORDS). */
+export function targetWordCount(language: StoryLanguage): number {
+  return STORY_TARGET_WORDS[language] ?? STORY_TARGET_WORDS["español"];
+}
 
 /** Calcula el número de palabras objetivo según nivel y minutos deseados. */
 export function readingTimeToWordCount(
