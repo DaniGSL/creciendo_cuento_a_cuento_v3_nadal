@@ -1,36 +1,138 @@
 /**
- * generate-ltr.ts — PDF generation for LTR languages via pdfmake.
- * Called ONLY from client components (browser environment).
+ * generate-ltr.ts — PDF navideño para idiomas LTR con pdfmake (texto vectorial).
+ * Se llama SOLO desde componentes cliente (navegador).
+ *
+ * Estructura del documento:
+ *  1. Portada: cenefa, título, fecha y hueco reservado para una imagen futura.
+ *  2. Páginas del cuento: cenefa arriba y abajo, título en azul en la primera,
+ *     número de página centrado (la portada no se numera).
+ *  3. Pie final en la última página, traducido al idioma del cuento.
+ *
+ * Tipografía: Roboto, la incluida en pdfmake (la misma que antes). Cubre
+ * latín extendido y cirílico, así que vale para todos los idiomas LTR.
  */
 
 import type { Story } from "@/types/database";
+import {
+  BAND_HEIGHT_PT,
+  COVER_IMAGE_BOX,
+  PAGE,
+  XMAS_COLORS,
+  bandSvg,
+  closingLines,
+  coverTitleSize,
+  formatStoryDate,
+  pageTitleSize,
+  pdfFilename,
+  sparkleDividerSvg,
+  splitParagraphs,
+} from "@/lib/pdf/xmas-theme";
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+export const PDF_FONT_FAMILY = "Roboto";
+const BODY_FONT_PT = 13.5;
 
-function formatDateEs(dateStr: string): string {
-  return new Intl.DateTimeFormat("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(dateStr));
+// ─── Definición del documento ─────────────────────────────────────────────────
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Node = any;
+
+function buildClosing(language: string): Node {
+  const lines = closingLines(language).map((runs, i) => ({
+    text: runs.map((r) => ({
+      text: r.text,
+      bold: r.kind === "brand" || r.kind === "award",
+      italics: r.kind === "category",
+      color: r.kind === "plain" ? XMAS_COLORS.muted : XMAS_COLORS.navy,
+    })),
+    fontSize: i === 0 ? 10.5 : 9,
+    lineHeight: 1.3,
+    alignment: "center",
+    margin: [20, i === 0 ? 0 : 4, 20, 0],
+  }));
+
+  return {
+    unbreakable: true,
+    margin: [0, 28, 0, 0],
+    stack: [{ svg: sparkleDividerSvg(), width: 60, alignment: "center", margin: [0, 0, 0, 10] }, ...lines],
+  };
 }
 
-/** Splits story content into paragraph text blocks. */
-function buildParagraphs(content: string): object[] {
-  return content
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((para) => ({
-      text: para,
-      fontSize: 12,
-      lineHeight: 1.75,
-      color: "#1F2937",
-      margin: [0, 0, 0, 14],
-    }));
+/** Exportada para poder generar el PDF en tests de Node. */
+export function buildLtrDocDefinition(story: Story): Node {
+  const contentWidth = PAGE.width - PAGE.marginX * 2;
+  const band = bandSvg();
+  const date = formatStoryDate(story.created_at, story.language);
+  const paragraphs = splitParagraphs(story.content).map((para) => ({
+    text: para,
+    fontSize: BODY_FONT_PT,
+    lineHeight: 1.3,
+    color: XMAS_COLORS.text,
+    margin: [0, 0, 0, 11],
+  }));
+
+  const cover: Node[] = [
+    { svg: sparkleDividerSvg(), width: 80, alignment: "center", margin: [0, 90, 0, 22] },
+    {
+      text: story.title,
+      fontSize: coverTitleSize(story.title),
+      bold: true,
+      color: XMAS_COLORS.navy,
+      alignment: "center",
+      lineHeight: 1.1,
+      margin: [10, 0, 10, 14],
+    },
+    date ? { text: date, fontSize: 11, color: XMAS_COLORS.muted, alignment: "center", margin: [0, 0, 0, 28] } : null,
+    // Hueco reservado para la ilustración de portada (fase futura): se deja en blanco.
+    {
+      canvas: [{ type: "rect", x: 0, y: 0, w: COVER_IMAGE_BOX.width, h: COVER_IMAGE_BOX.height, lineWidth: 0, lineColor: "#FFFFFF" }],
+      margin: [(contentWidth - COVER_IMAGE_BOX.width) / 2, 0, 0, 0],
+    },
+  ].filter(Boolean);
+
+  return {
+    pageSize: "A4",
+    pageMargins: [PAGE.marginX, PAGE.marginTop, PAGE.marginX, PAGE.marginBottom],
+    info: { title: story.title, creator: "Creciendo Cuento a Cuento" },
+
+    // Cenefa arriba y abajo en todas las páginas
+    background: () => [
+      { svg: band, width: PAGE.width, absolutePosition: { x: 0, y: 0 } },
+      { svg: band, width: PAGE.width, absolutePosition: { x: 0, y: PAGE.height - BAND_HEIGHT_PT } },
+    ],
+
+    // Número de página (la portada no lleva)
+    footer: (currentPage: number) =>
+      currentPage === 1
+        ? null
+        : {
+            text: String(currentPage - 1),
+            alignment: "center",
+            fontSize: 11,
+            bold: true,
+            color: XMAS_COLORS.navy,
+            margin: [0, 12, 0, 0],
+          },
+
+    content: [
+      ...cover,
+      {
+        text: story.title,
+        fontSize: pageTitleSize(story.title),
+        bold: true,
+        color: XMAS_COLORS.navy,
+        lineHeight: 1.1,
+        margin: [0, 0, 0, 16],
+        pageBreak: "before",
+      },
+      ...paragraphs,
+      buildClosing(story.language),
+    ],
+
+    defaultStyle: { font: PDF_FONT_FAMILY },
+  };
 }
 
-// ─── Shared setup ─────────────────────────────────────────────────────────────
+// ─── pdfmake en el navegador ──────────────────────────────────────────────────
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function _initPdfMake(): Promise<any> {
@@ -44,79 +146,19 @@ async function _initPdfMake(): Promise<any> {
   return pdfMake;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function _buildDocDefinition(story: Story): any {
-  const dateFormatted = formatDateEs(story.created_at);
-  const paragraphs = buildParagraphs(story.content);
-
-  const separator = {
-    canvas: [
-      {
-        type: "line",
-        x1: 0, y1: 0, x2: 495, y2: 0,
-        lineWidth: 0.75,
-        lineColor: "#E5E7EB",
-      },
-    ],
-  };
-
-  return {
-    pageSize: "A4",
-    pageMargins: [50, 60, 50, 70],
-
-    header: () => ({
-      columns: [
-        {
-          text: "Creciendo Cuento a Cuento",
-          fontSize: 8,
-          color: "#9CA3AF",
-          margin: [50, 20, 0, 0],
-        },
-        {
-          text: dateFormatted,
-          fontSize: 8,
-          color: "#9CA3AF",
-          alignment: "right",
-          margin: [0, 20, 50, 0],
-        },
-      ],
-    }),
-
-    footer: (currentPage: number, pageCount: number) => ({
-      text: `${currentPage} / ${pageCount}`,
-      alignment: "center",
-      fontSize: 8,
-      color: "#9CA3AF",
-      margin: [0, 10, 0, 0],
-    }),
-
-    content: [
-      { text: story.title, fontSize: 26, bold: true, color: "#2d5b9f", lineHeight: 1.3, margin: [0, 0, 0, 20] },
-      { ...separator, margin: [0, 0, 0, 20] },
-      ...paragraphs,
-      { text: "Generado con Creciendo Cuento a Cuento", fontSize: 8, color: "#9CA3AF", italics: true, alignment: "center", margin: [0, 36, 0, 0] },
-    ],
-
-    defaultStyle: {
-      font: "Roboto",
-    },
-  };
-}
-
 // ─── Public exports ───────────────────────────────────────────────────────────
 
 /** Downloads the PDF directly in the browser. */
 export async function generateLtrPdf(story: Story): Promise<void> {
   const pdfMake = await _initPdfMake();
-  const doc = pdfMake.createPdf(_buildDocDefinition(story));
-  const filename = `${story.title.replace(/[/\\?%*:|"<>]/g, "-")}.pdf`;
-  doc.download(filename);
+  const doc = pdfMake.createPdf(buildLtrDocDefinition(story));
+  await doc.download(pdfFilename(story.title));
 }
 
 /** Returns the PDF as a base64 string (no download). */
 export async function getLtrPdfBase64(story: Story): Promise<string> {
   const pdfMake = await _initPdfMake();
-  const doc = pdfMake.createPdf(_buildDocDefinition(story));
+  const doc = pdfMake.createPdf(buildLtrDocDefinition(story));
   // pdfmake v0.3.x: getBase64() is async and returns a Promise directly
   return doc.getBase64();
 }
