@@ -20,12 +20,15 @@ export default function DownloadPDFButton({ story }: Props) {
     setLoading(true);
     setError("");
     try {
+      // Portada: si no está o falla, el PDF sale igual sin imagen
+      const { fetchCoverImage } = await import("@/lib/pdf/cover-image");
+      const cover = await fetchCoverImage(story.id);
       if (isRtl) {
         const { generateRtlPdf } = await import("@/lib/pdf/generate-rtl");
-        await generateRtlPdf(story);
+        await generateRtlPdf(story, cover);
       } else {
         const { generateLtrPdf } = await import("@/lib/pdf/generate-ltr");
-        await generateLtrPdf(story);
+        await generateLtrPdf(story, cover);
       }
     } catch (e) {
       console.error("PDF generation error:", e);

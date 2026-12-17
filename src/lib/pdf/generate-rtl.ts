@@ -4,13 +4,14 @@
  * cada página se maqueta como un bloque HTML del tamaño de un A4 y se
  * captura por separado, así ninguna línea queda cortada entre dos páginas.
  *
- * Misma estructura que la versión LTR: portada con hueco para imagen,
+ * Misma estructura que la versión LTR: portada con imagen (si la hay),
  * cenefa arriba y abajo, número de página y pie final traducido.
  *
  * Se llama SOLO desde componentes cliente (navegador).
  */
 
 import type { Story } from "@/types/database";
+import type { CoverImage } from "@/lib/pdf/cover-image";
 import {
   BAND_HEIGHT_PT,
   BAND_VIEW,
@@ -20,6 +21,7 @@ import {
   XMAS_COLORS,
   closingLines,
   coverTitleSize,
+  fitInBox,
   drawBand,
   drawShapes,
   formatStoryDate,
@@ -105,6 +107,21 @@ function closingHtml(lang: string, sparklePng: string): string {
     })
     .join("");
   return sparkleImg(sparklePng, 80, "0 0 12px 0") + lines;
+}
+
+/** Imagen de portada centrada en su hueco, con el mismo tamaño que en LTR. */
+function coverImageHtml(cover?: CoverImage | null): string {
+  const boxW = Math.round(COVER_IMAGE_BOX.width * PX);
+  const boxH = Math.round(COVER_IMAGE_BOX.height * PX);
+  if (!cover?.dataUrl) {
+    return `<div data-cover-image style="width:${boxW}px;height:${boxH}px;margin:0 auto;"></div>`;
+  }
+  const { width, height } = fitInBox(cover.width, cover.height, boxW, boxH);
+  return (
+    `<div data-cover-image style="width:${boxW}px;height:${boxH}px;margin:0 auto;text-align:center;">` +
+    `<img src="${cover.dataUrl}" alt="" style="width:${Math.round(width)}px;height:${Math.round(height)}px;display:inline-block;">` +
+    `</div>`
+  );
 }
 
 // ─── Maquetación por páginas ──────────────────────────────────────────────────
@@ -225,7 +242,7 @@ function addPageNumber(page: HTMLElement, n: number) {
 // ─── Shared builder ───────────────────────────────────────────────────────────
 
 /** Renders the story to a jsPDF instance (does not save or return base64). */
-async function _buildRtlPdf(story: Story) {
+async function _buildRtlPdf(story: Story, coverImage?: CoverImage | null) {
   const lang = story.language;
   if (document.fonts?.ready) await document.fonts.ready;
 
@@ -244,8 +261,8 @@ async function _buildRtlPdf(story: Story) {
       sparkleImg(sparklePng, 107, "120px 0 30px 0") +
       `<h1 style="font-size:${Math.round(coverTitleSize(story.title) * PX)}px;font-weight:bold;color:${XMAS_COLORS.navy};line-height:1.4;margin:0 14px 18px;">${escHtml(story.title)}</h1>` +
       (date ? `<p style="font-size:15px;color:${XMAS_COLORS.muted};margin:0 0 36px;">${escHtml(date)}</p>` : "") +
-      // Hueco reservado para la ilustración de portada (fase futura)
-      `<div data-cover-image style="width:${Math.round(COVER_IMAGE_BOX.width * PX)}px;height:${Math.round(COVER_IMAGE_BOX.height * PX)}px;margin:0 auto;"></div>`;
+      // Imagen de portada (si no hay, el hueco queda en blanco)
+      coverImageHtml(coverImage);
 
     // 2. Páginas del cuento
     const blocks: Block[] = [
@@ -307,14 +324,14 @@ async function _buildRtlPdf(story: Story) {
 // ─── Public exports ───────────────────────────────────────────────────────────
 
 /** Downloads the PDF directly in the browser. */
-export async function generateRtlPdf(story: Story): Promise<void> {
-  const pdf = await _buildRtlPdf(story);
+export async function generateRtlPdf(story: Story, cover?: CoverImage | null): Promise<void> {
+  const pdf = await _buildRtlPdf(story, cover);
   pdf.save(pdfFilename(story.title));
 }
 
 /** Returns the PDF as a base64 string (no download). */
-export async function getRtlPdfBase64(story: Story): Promise<string> {
-  const pdf = await _buildRtlPdf(story);
+export async function getRtlPdfBase64(story: Story, cover?: CoverImage | null): Promise<string> {
+  const pdf = await _buildRtlPdf(story, cover);
   // output('datauristring') returns "data:application/pdf;base64,<data>"
   return (pdf.output("datauristring") as string).split(",")[1];
 }

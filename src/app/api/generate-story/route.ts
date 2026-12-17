@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { z } from "zod";
 import { createServerClient } from "@/lib/supabase/server";
 import { requireSession } from "@/lib/auth/session";
@@ -13,6 +13,8 @@ import {
   type SagaContext,
 } from "@/lib/claude/prompts";
 import { reviewStory, summarizeStory } from "@/lib/claude/reviewer";
+import { generateStoryCover } from "@/lib/cover/service";
+import { isCoverGenerationEnabled } from "@/lib/cover/gemini";
 import {
   wordCountToReadingTime,
   countWords,
@@ -184,6 +186,16 @@ export async function POST(request: NextRequest) {
 
   const anthropic = getAnthropicClient();
 
+  // Imagen de portada: se genera en segundo plano cuando el cuento ya está
+  // guardado y la respuesta ha terminado, así la familia no espera. Si falla,
+  // se reintentará al exportar el PDF (y si no, el PDF sale sin imagen).
+  let resolveCoverJob: (storyId: string | null) => void = () => {};
+  const coverJob = new Promise<string | null>((r) => (resolveCoverJob = r));
+  after(async () => {
+    const storyId = await coverJob;
+    if (storyId && isCoverGenerationEnabled()) await generateStoryCover(storyId);
+  });
+
   const stream = new ReadableStream({
     async start(controller) {
       try {
@@ -314,12 +326,15 @@ export async function POST(request: NextRequest) {
             .eq("profile_id", session.profileId);
         }
 
+        resolveCoverJob(story.id);
         controller.enqueue(sseEvent({ done: true, id: story.id }));
         controller.close();
       } catch (e) {
         console.error("POST /api/generate-story stream error:", e);
         controller.enqueue(sseEvent({ error: "Error interno del servidor" }));
         controller.close();
+      } finally {
+        resolveCoverJob(null); // sin efecto si ya se resolvió con el id
       }
     },
   });
