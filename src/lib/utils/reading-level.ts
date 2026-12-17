@@ -1,4 +1,4 @@
-import type { ReadingLevel } from "@/types/database";
+import type { ReadingLevel, StoryLanguage } from "@/types/database";
 
 export interface ReadingLevelConfig {
   wpm: number;
@@ -91,6 +91,47 @@ export const READING_LEVEL_KEY_MAP: Record<ReadingLevel, string> = {
   "secundaria":     "level_secundaria",
   "adulto":         "level_adulto",
 };
+
+/** Extensión que elige el profesional: unas 4, 6 u 8 páginas de PDF. */
+export type StoryLength = "corto" | "normal" | "largo";
+
+export const STORY_LENGTHS: StoryLength[] = ["corto", "normal", "largo"];
+
+/** Páginas totales del PDF (portada incluida) que buscamos en cada extensión. */
+export const STORY_LENGTH_PAGES: Record<StoryLength, number> = {
+  corto: 4,
+  normal: 6,
+  largo: 8,
+};
+
+/**
+ * Palabras objetivo por idioma y extensión.
+ *
+ * Medido con el PDF navideño real: cada página de cuento admite entre ~200 y
+ * ~300 palabras según el idioma (palabras más largas o tipografía más grande
+ * caben menos: alemán, ruso, árabe, urdu). Cada valor cae en el centro de la
+ * franja de páginas buscada, con un pequeño margen porque el modelo suele
+ * quedarse algo corto (~5 %). El nivel de lectura no cambia la extensión,
+ * solo el lenguaje.
+ */
+export const STORY_TARGET_WORDS: Record<StoryLanguage, Record<StoryLength, number>> = {
+  español:   { corto: 650, normal: 1250, largo: 1800 },
+  catalán:   { corto: 650, normal: 1250, largo: 1800 },
+  gallego:   { corto: 650, normal: 1250, largo: 1800 },
+  portugués: { corto: 650, normal: 1250, largo: 1800 },
+  francés:   { corto: 700, normal: 1300, largo: 1900 },
+  inglés:    { corto: 650, normal: 1200, largo: 1750 },
+  holandés:  { corto: 600, normal: 1150, largo: 1700 },
+  alemán:    { corto: 600, normal: 1100, largo: 1600 },
+  ruso:      { corto: 550, normal: 1050, largo: 1550 },
+  árabe:     { corto: 500, normal: 950,  largo: 1400 },
+  urdu:      { corto: 550, normal: 1050, largo: 1550 },
+};
+
+/** Palabras objetivo del cuento según idioma y extensión (ver STORY_TARGET_WORDS). */
+export function targetWordCount(language: StoryLanguage, length: StoryLength = "normal"): number {
+  return (STORY_TARGET_WORDS[language] ?? STORY_TARGET_WORDS["español"])[length];
+}
 
 /** Calcula el número de palabras objetivo según nivel y minutos deseados. */
 export function readingTimeToWordCount(
