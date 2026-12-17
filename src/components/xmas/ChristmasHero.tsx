@@ -38,7 +38,7 @@ export default async function ChristmasHero() {
             </Link>
           </div>
         </div>
-        <div className="h-[210px] sm:h-[260px] md:h-[380px] -mx-4 md:mx-0">
+        <div className="h-[210px] sm:h-[260px] md:h-[380px] -mx-4 md:mx-0 mb-4 md:mb-7">
           <ChristmasScene label={t("xmas_image_alt")} />
         </div>
       </div>
