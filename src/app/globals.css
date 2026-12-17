@@ -306,6 +306,51 @@ body {
   .sleigh-flight { width: 170px; animation-duration: 6s; }
 }
 
+/* ── Guirnalda de luces como barra de pasos (StepGarland) ── */
+.garland {
+  position: relative;
+  height: 34px;
+}
+.garland__wire {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 22px;
+}
+.garland__bulb {
+  position: absolute;
+  width: 11px;
+  height: 15px;
+  margin-inline-start: -5.5px;
+  border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%;
+  background: #D3DEF2;
+  box-shadow: inset -2px -2px 0 rgba(11, 31, 115, 0.08);
+  transition: background-color 350ms ease, box-shadow 350ms ease;
+}
+/* Casquillo */
+.garland__bulb::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 2.5px;
+  width: 6px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: #4B5B86;
+}
+.garland__bulb.is-on {
+  background: var(--bulb);
+  box-shadow:
+    inset -2px -2px 0 rgba(0, 0, 0, 0.12),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    0 0 10px 2px color-mix(in srgb, var(--bulb) 55%, transparent);
+  animation: xmas-bulb-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes xmas-bulb-twinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.72; }
+}
+
 /* Móvil: solo una capa de nieve y más lenta */
 @media (max-width: 767px) {
   .snowfall::after { display: none; }
@@ -326,6 +371,10 @@ body {
   .page-turn,
   .sleigh-layer {
     display: none !important;
+  }
+  .garland__bulb {
+    animation: none !important;
+    transition: none !important;
   }
   .hosp-window { opacity: 1; }
   .star-glow { opacity: 0.6; }
