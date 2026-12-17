@@ -12,9 +12,12 @@
 export const DEFAULT_IMAGE_MODEL = "gemini-3.1-flash-image";
 const API_BASE = "https://generativelanguage.googleapis.com/v1/models";
 
-/** 4:3 horizontal a 1K: encaja en el hueco de portada (340 × 300 pt). */
-export const COVER_ASPECT_RATIO = "4:3";
-export const COVER_IMAGE_SIZE = "1K";
+/**
+ * 4:3 horizontal: encaja en el hueco de portada (340 × 300 pt). La API v1
+ * espera el valor del enum (no "4:3"); el tamaño se deja en su valor por
+ * defecto, 1K.
+ */
+export const COVER_ASPECT_RATIO = "ASPECT_RATIO_FOUR_BY_THREE";
 const REQUEST_TIMEOUT_MS = 90_000;
 
 export interface GeneratedImage {
@@ -83,7 +86,7 @@ export async function generateImage(prompt: string): Promise<GeneratedImage> {
     ...base,
     generationConfig: {
       responseModalities: ["IMAGE"],
-      responseFormat: { image: { aspectRatio: COVER_ASPECT_RATIO, imageSize: COVER_IMAGE_SIZE } },
+      responseFormat: { image: { aspectRatio: COVER_ASPECT_RATIO } },
     },
   };
 
