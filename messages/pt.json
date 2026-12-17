@@ -278,7 +278,6 @@
     "unlock_subtitle": "Introduz a palavra-passe dos profissionais (a mesma usada para editar contos).",
     "lock": "Fechar área",
     "loading": "A carregar…",
-    "not_ready": "A área de profissionais ainda não está ativada. Avisa a pessoa que administra a plataforma.",
     "error": "Algo correu mal. Tenta novamente.",
     "session_expired": "A sessão de profissionais expirou. Introduz novamente a palavra-passe.",
     "add_title": "Adicionar paciente",

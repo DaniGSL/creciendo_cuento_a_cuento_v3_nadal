@@ -17,11 +17,6 @@ function toISOWeek(dateStr: string): string {
   return d.toISOString().slice(0, 10);
 }
 
-function durationBucket(minutes: number): number {
-  // Return exact value; unexpected values fall through as-is
-  return minutes;
-}
-
 type RawStory = {
   profile_id: string;
   genre: string;
@@ -64,8 +59,8 @@ function aggregateStories(stories: RawStory[]) {
     const la = langMap.get(s.language) ?? { count: 0, rsum: 0, rn: 0 };
     la.count++; if (s.rating) { la.rsum += s.rating; la.rn++; } langMap.set(s.language, la);
 
-    // Duration (exact minutes: 5, 10, 15, 20)
-    const dur = durationBucket(s.reading_time);
+    // Duration (exact minutes)
+    const dur = s.reading_time;
     const d = durMap.get(dur) ?? { count: 0, rsum: 0, rn: 0 };
     d.count++; if (s.rating) { d.rsum += s.rating; d.rn++; } durMap.set(dur, d);
 

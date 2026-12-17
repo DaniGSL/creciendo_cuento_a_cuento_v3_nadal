@@ -63,13 +63,9 @@ async function setStatus(supabase: SupabaseClient, id: string, fields: Record<st
 }
 
 async function upload(supabase: SupabaseClient, path: string, bytes: Uint8Array, mimeType: string) {
-  const put = () => supabase.storage.from(COVER_BUCKET).upload(path, bytes, { contentType: mimeType, upsert: true });
-  let { error } = await put();
-  if (error && /bucket not found/i.test(error.message)) {
-    // Por si la migración 009 no creó el bucket: se crea privado y se reintenta.
-    await supabase.storage.createBucket(COVER_BUCKET, { public: false });
-    ({ error } = await put());
-  }
+  const { error } = await supabase.storage
+    .from(COVER_BUCKET)
+    .upload(path, bytes, { contentType: mimeType, upsert: true });
   if (error) throw error;
 }
 
@@ -94,8 +90,7 @@ export async function generateStoryCover(storyId: string): Promise<boolean> {
     p_max_attempts: MAX_COVER_ATTEMPTS,
   });
   if (claimError) {
-    // Normalmente: falta aplicar la migración 009. No se genera nada.
-    console.error("cover: claim_story_cover falló (¿migración 009 aplicada?)", claimError);
+    console.error("cover: claim_story_cover falló", claimError);
     return false;
   }
   if (!claimed) return false;

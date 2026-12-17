@@ -58,11 +58,6 @@ export interface BuildUserPromptParams {
   readingLevel: ReadingLevel;
   /** Extensión elegida (corto/normal/largo ≈ 4/6/8 páginas). Por defecto, normal. */
   length?: StoryLength;
-  /**
-   * Ya no se usa: la extensión depende de `length` y del idioma, no de los
-   * minutos. Se mantiene opcional por compatibilidad.
-   */
-  readingTime?: number;
   /** Texto libre de la familia para guiar la trama (opcional). */
   instructions?: string;
   /** Contexto de saga cuando se continúa una historia (opcional). */

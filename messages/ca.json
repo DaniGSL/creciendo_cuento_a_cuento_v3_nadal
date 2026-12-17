@@ -278,7 +278,6 @@
     "unlock_subtitle": "Introdueix la contrasenya de professionals (la mateixa que per editar contes).",
     "lock": "Tancar l'àrea",
     "loading": "Carregant…",
-    "not_ready": "L'àrea de professionals encara no està activada. Avisa la persona que administra la plataforma.",
     "error": "Alguna cosa ha fallat. Torna-ho a provar.",
     "session_expired": "La sessió de professionals ha caducat. Torna a introduir la contrasenya.",
     "add_title": "Afegir pacient",

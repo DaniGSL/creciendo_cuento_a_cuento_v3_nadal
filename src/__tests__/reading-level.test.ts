@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   countWords,
-  readingTimeToWordCount,
   wordCountToReadingTime,
   getLevelInstructions,
   READING_LEVEL_CONFIG,
@@ -47,39 +46,13 @@ describe("countWords", () => {
   });
 });
 
-// ─── readingTimeToWordCount ────────────────────────────────────────────────────
-
-describe("readingTimeToWordCount", () => {
-  it("infantil 5 min → 300 words (60 wpm × 5)", () => {
-    expect(readingTimeToWordCount("infantil", 5)).toBe(300);
-  });
-
-  it("adulto 10 min → 2000 words (200 wpm × 10)", () => {
-    expect(readingTimeToWordCount("adulto", 10)).toBe(2000);
-  });
-
-  it("returns a positive integer for all levels", () => {
-    for (const level of ALL_LEVELS) {
-      const wc = readingTimeToWordCount(level, 10);
-      expect(wc).toBeGreaterThan(0);
-      expect(Number.isInteger(wc)).toBe(true);
-    }
-  });
-
-  it("word count scales linearly with time", () => {
-    expect(readingTimeToWordCount("primaria_media", 10)).toBe(
-      readingTimeToWordCount("primaria_media", 5) * 2
-    );
-  });
-});
-
 // ─── wordCountToReadingTime ────────────────────────────────────────────────────
 
 describe("wordCountToReadingTime", () => {
-  it("roundtrips with readingTimeToWordCount", () => {
+  it("divides the word count by the level's reading speed", () => {
     for (const level of ALL_LEVELS) {
       for (const minutes of [5, 10, 15, 20]) {
-        const wc = readingTimeToWordCount(level, minutes);
+        const wc = READING_LEVEL_CONFIG[level].wpm * minutes;
         expect(wordCountToReadingTime(level, wc), `${level} ${minutes}min`).toBe(minutes);
       }
     }

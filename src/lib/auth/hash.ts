@@ -52,3 +52,10 @@ export function decryptLabel(encrypted: string): string | null {
     return null;
   }
 }
+
+/** Compara dos secretos en tiempo constante (sobre hashes para igualar longitudes). */
+export function safeEqual(input: string, expected: string): boolean {
+  const a = crypto.createHash("sha256").update(input, "utf8").digest();
+  const b = crypto.createHash("sha256").update(expected, "utf8").digest();
+  return crypto.timingSafeEqual(a, b);
+}

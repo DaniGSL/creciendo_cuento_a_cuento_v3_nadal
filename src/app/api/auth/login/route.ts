@@ -3,6 +3,20 @@ import { z } from "zod";
 import { createServerClient } from "@/lib/supabase/server";
 import { signToken, SESSION_COOKIE_NAME } from "@/lib/auth/jwt";
 import { hashCode } from "@/lib/auth/hash";
+import {
+  clientIp,
+  FAMILY_LOGIN_POLICY,
+  getLockout,
+  ipKey,
+  lockedBody,
+  registerFailure,
+  tooManyAttemptsMessage,
+} from "@/lib/auth/attempts";
+
+function lockedResponse(ms: number) {
+  const { body, init } = lockedBody(ms, tooManyAttemptsMessage);
+  return NextResponse.json(body, init);
+}
 
 const LoginSchema = z.object({
   code: z
@@ -28,6 +42,14 @@ export async function POST(request: NextRequest) {
     }
 
     const { code } = parsed.data;
+
+    // Límite de intentos por IP (solo cuentan los códigos bien escritos
+    // que no existen; una errata de formato no suma).
+    const key = ipKey("login-ip", clientIp(request.headers));
+    const keys = key ? [key] : [];
+    const lockedMs = await getLockout(keys);
+    if (lockedMs > 0) return lockedResponse(lockedMs);
+
     const supabase = createServerClient();
 
     // 1. Check the code exists and is active in access_codes
@@ -38,11 +60,16 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (codeError || !accessCode || !accessCode.is_active) {
+      const nowLockedMs = await registerFailure(keys, FAMILY_LOGIN_POLICY);
+      if (nowLockedMs > 0) return lockedResponse(nowLockedMs);
       return NextResponse.json(
         { error: "Código no válido o desactivado" },
         { status: 401 }
       );
     }
+
+    // Un acierto NO borra los fallos: si no, quien tenga un código válido
+    // podría reiniciar el contador entre intento e intento.
 
     // 2. Compute the code hash — this is the only link to profiles
     const codeHash = hashCode(code);

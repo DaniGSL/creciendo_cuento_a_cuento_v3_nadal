@@ -133,14 +133,6 @@ export function targetWordCount(language: StoryLanguage, length: StoryLength = "
   return (STORY_TARGET_WORDS[language] ?? STORY_TARGET_WORDS["español"])[length];
 }
 
-/** Calcula el número de palabras objetivo según nivel y minutos deseados. */
-export function readingTimeToWordCount(
-  level: ReadingLevel,
-  minutes: number
-): number {
-  return Math.round(READING_LEVEL_CONFIG[level].wpm * minutes);
-}
-
 /** Devuelve las instrucciones de nivel para el prompt de usuario. */
 export function getLevelInstructions(level: ReadingLevel): string {
   return READING_LEVEL_CONFIG[level].levelInstructions;

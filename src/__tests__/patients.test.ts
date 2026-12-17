@@ -10,7 +10,6 @@ import {
   MAX_REVIEWERS,
 } from "@/lib/professionals/patients";
 import { encryptLabel, decryptLabel } from "@/lib/auth/hash";
-import { isMissingTable } from "@/lib/professionals/server";
 
 describe("cleanText", () => {
   it("trims and collapses whitespace and strips control chars", () => {
@@ -94,11 +93,3 @@ describe("patient name encryption", () => {
   });
 });
 
-describe("isMissingTable", () => {
-  it("detects a not-yet-applied migration", () => {
-    expect(isMissingTable({ code: "42P01" })).toBe(true);
-    expect(isMissingTable({ code: "PGRST205" })).toBe(true);
-    expect(isMissingTable({ code: "23505" })).toBe(false);
-    expect(isMissingTable(null)).toBe(false);
-  });
-});

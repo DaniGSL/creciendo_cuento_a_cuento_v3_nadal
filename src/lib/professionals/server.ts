@@ -26,12 +26,6 @@ export async function requireProfessional(): Promise<string> {
   return session.profileId;
 }
 
-/** Error de Postgres/PostgREST "la tabla no existe" (migración 010 sin aplicar). */
-export function isMissingTable(error: unknown): boolean {
-  const code = (error as { code?: string } | null)?.code;
-  return code === "42P01" || code === "PGRST205";
-}
-
 /** Log sin datos personales: solo ruta y código. */
 export function logError(route: string, error: unknown) {
   const e = error as { code?: string; message?: string } | null;
@@ -42,9 +36,6 @@ export function logError(route: string, error: unknown) {
 
 export function errorResponse(route: string, error: unknown) {
   if (error instanceof Response) return error;
-  if (isMissingTable(error)) {
-    return NextResponse.json({ error: "not_ready" }, { status: 503 });
-  }
   logError(route, error);
   return NextResponse.json({ error: "server_error" }, { status: 500 });
 }

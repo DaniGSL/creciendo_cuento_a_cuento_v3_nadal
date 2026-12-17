@@ -225,7 +225,6 @@ export default function StoryForm({
           const line = part.trim();
           if (!line.startsWith("data: ")) continue;
           const event = JSON.parse(line.slice(6)) as {
-            chunk?: string;
             status?: string;
             done?: boolean;
             id?: string;

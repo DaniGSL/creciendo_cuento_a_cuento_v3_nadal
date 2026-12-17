@@ -8,7 +8,6 @@ import { createClient } from "@supabase/supabase-js";
  * Note: Using untyped client here — will be replaced with generated types
  * after running: npx supabase gen types typescript --project-id <id>
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function createServerClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;

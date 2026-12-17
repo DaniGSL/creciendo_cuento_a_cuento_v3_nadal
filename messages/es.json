@@ -278,7 +278,6 @@
     "unlock_subtitle": "Introduce la contraseña de profesionales (la misma que para editar cuentos).",
     "lock": "Cerrar área",
     "loading": "Cargando…",
-    "not_ready": "El área de profesionales aún no está activada. Avisa a la persona que administra la plataforma.",
     "error": "Algo ha fallado. Inténtalo de nuevo.",
     "session_expired": "La sesión de profesionales ha caducado. Vuelve a introducir la contraseña.",
     "add_title": "Añadir paciente",
