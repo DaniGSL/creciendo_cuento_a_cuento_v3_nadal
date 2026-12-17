@@ -42,7 +42,7 @@ export const BAND_HEIGHT_PT = 48;
  * Hueco de la portada para la ilustración del cuento (debajo del título).
  * Si no hay imagen, queda en blanco.
  */
-export const COVER_IMAGE_BOX = { width: 340, height: 300 } as const;
+export const COVER_IMAGE_BOX = { width: 470, height: 353 } as const;
 
 /** Encaja (w,h) dentro de la caja manteniendo la proporción. */
 export function fitInBox(w: number, h: number, boxW: number, boxH: number): { width: number; height: number } {

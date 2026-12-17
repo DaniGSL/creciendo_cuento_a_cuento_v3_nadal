@@ -138,8 +138,8 @@ describe("PDF con imagen de portada", () => {
 
   it("encaja la imagen 4:3 en el hueco sin deformarla", () => {
     const { width, height } = fitInBox(1024, 768, COVER_IMAGE_BOX.width, COVER_IMAGE_BOX.height);
-    expect(width).toBeCloseTo(340);
-    expect(height).toBeCloseTo(255);
+    expect(width).toBeCloseTo(COVER_IMAGE_BOX.width);
+    expect(height).toBeCloseTo(COVER_IMAGE_BOX.width * 0.75);
   });
 
   it("pone la imagen debajo del título y el PDF se genera", async () => {

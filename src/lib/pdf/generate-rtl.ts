@@ -258,7 +258,7 @@ async function _buildRtlPdf(story: Story, coverImage?: CoverImage | null) {
     const cover = newPage(host);
     cover.content.style.textAlign = "center";
     cover.content.innerHTML =
-      sparkleImg(sparklePng, 107, "120px 0 30px 0") +
+      sparkleImg(sparklePng, 107, "66px 0 26px 0") +
       `<h1 style="font-size:${Math.round(coverTitleSize(story.title) * PX)}px;font-weight:bold;color:${XMAS_COLORS.navy};line-height:1.4;margin:0 14px 18px;">${escHtml(story.title)}</h1>` +
       (date ? `<p style="font-size:15px;color:${XMAS_COLORS.muted};margin:0 0 36px;">${escHtml(date)}</p>` : "") +
       // Imagen de portada (si no hay, el hueco queda en blanco)

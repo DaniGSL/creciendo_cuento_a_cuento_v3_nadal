@@ -88,7 +88,7 @@ export function buildLtrDocDefinition(story: Story, coverImage?: CoverImage | nu
   }));
 
   const cover: Node[] = [
-    { svg: sparkleDividerSvg(), width: 80, alignment: "center", margin: [0, 90, 0, 22] },
+    { svg: sparkleDividerSvg(), width: 80, alignment: "center", margin: [0, 50, 0, 20] },
     {
       text: story.title,
       fontSize: coverTitleSize(story.title),
