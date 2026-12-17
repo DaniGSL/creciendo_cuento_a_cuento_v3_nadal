@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -69,6 +70,7 @@ export default function PerfilPage() {
   const router = useRouter();
   const t = useTranslations("profile");
   const tAch = useTranslations("achievements");
+  const tNav = useTranslations("nav");
   const [stats, setStats] = useState<ProfileStats | null>(null);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
@@ -332,6 +334,17 @@ export default function PerfilPage() {
       <p className="text-xs text-text-secondary text-center leading-relaxed pb-4">
         {t("privacy")}
       </p>
+
+      {/* Acceso discreto al área de profesionales (protegida con contraseña) */}
+      <div className="text-center pb-4">
+        <Link
+          href="/profesionales"
+          className="inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary transition-colors"
+        >
+          <span aria-hidden>🔒</span>
+          {tNav("professionals")}
+        </Link>
+      </div>
     </div>
   );
 }
