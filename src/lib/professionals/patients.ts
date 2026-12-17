@@ -1,0 +1,71 @@
+import { z } from "zod";
+import type { Patient } from "@/types/patients";
+
+/**
+ * Área de profesionales: utilidades puras (validación y orden).
+ * Las partes que tocan la base de datos están en ./server.ts.
+ *
+ * Minimización de datos (RGPD): solo cama + nombre de pila o iniciales.
+ * Los límites de longitud son cortos a propósito para que no quepan
+ * apellidos completos ni anotaciones clínicas.
+ */
+
+export const BED_MAX = 12;
+export const NAME_MAX = 24;
+export const REVIEWER_MAX = 40;
+export const MAX_REVIEWERS = 6;
+
+/** Quita espacios sobrantes y caracteres de control. */
+export function cleanText(input: string): string {
+  return input
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const bed = z
+  .string()
+  .transform(cleanText)
+  .pipe(z.string().min(1).max(BED_MAX));
+
+const patientName = z
+  .string()
+  .transform(cleanText)
+  .pipe(z.string().min(1).max(NAME_MAX));
+
+const reviewerName = z
+  .string()
+  .transform(cleanText)
+  .pipe(z.string().min(1).max(REVIEWER_MAX));
+
+export const CreatePatientSchema = z.object({
+  bed,
+  name: patientName,
+  reviewers: z.array(reviewerName).max(MAX_REVIEWERS).default([]),
+});
+
+export const PatchPatientSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("update"), bed, name: patientName }),
+  z.object({ action: z.literal("set_generated"), value: z.boolean() }),
+  z.object({ action: z.literal("set_archived"), value: z.boolean() }),
+  z.object({ action: z.literal("add_reviewer"), name: reviewerName }),
+  z.object({ action: z.literal("remove_reviewer"), reviewerId: z.uuid() }),
+  z.object({
+    action: z.literal("set_reviewed"),
+    reviewerId: z.uuid(),
+    value: z.boolean(),
+  }),
+  z.object({ action: z.literal("link_story"), storyId: z.uuid() }),
+  z.object({ action: z.literal("unlink_story"), storyId: z.uuid() }),
+]);
+
+export type PatchPatientInput = z.infer<typeof PatchPatientSchema>;
+
+const collator = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
+
+/** Orden natural por cama ("2" antes que "10"), luego por nombre. */
+export function sortPatients<T extends Pick<Patient, "bed" | "name">>(list: T[]): T[] {
+  return [...list].sort(
+    (a, b) => collator.compare(a.bed, b.bed) || collator.compare(a.name, b.name)
+  );
+}
