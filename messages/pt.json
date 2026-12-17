@@ -185,7 +185,11 @@
     "instructions_placeholder": "Conta-nos ideias para o enredo: uma aventura concreta, um valor a trabalhar, algo que vos tenha acontecido hoje…",
     "status_reviewing": "A verificar que tudo é apropriado…",
     "status_retrying": "A ajustar a história…",
-    "status_finalizing": "A dar os últimos retoques…"
+    "status_finalizing": "A dar os últimos retoques…",
+    "tio_label": "Tió de Nadal: dê-lhe um toque",
+    "tio_hint_pointer": "Dê toques suaves no Tió com o pau: está a preparar-lhe a história de presente!",
+    "tio_hint_touch": "Dê toques suaves no Tió com o dedo: está a preparar-lhe a história de presente!",
+    "tio_done": "A sua história já chegou! 🎁"
   },
   "story": {
     "back": "Voltar às minhas histórias",

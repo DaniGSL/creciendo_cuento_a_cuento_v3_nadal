@@ -185,7 +185,11 @@
     "instructions_placeholder": "Cuéntanos ideas para la trama: una aventura concreta, un valor a trabajar, algo que os haya pasado hoy…",
     "status_reviewing": "Revisando que todo sea apropiado…",
     "status_retrying": "Ajustando el cuento…",
-    "status_finalizing": "Dando los últimos toques…"
+    "status_finalizing": "Dando los últimos toques…",
+    "tio_label": "Tió de Nadal: dale un golpecito",
+    "tio_hint_pointer": "Dale golpecitos suaves al Tió con el palo: ¡te está preparando el cuento de regalo!",
+    "tio_hint_touch": "Dale toquecitos suaves al Tió con el dedo: ¡te está preparando el cuento de regalo!",
+    "tio_done": "¡Tu cuento ya está aquí! 🎁"
   },
   "story": {
     "back": "Volver a mis cuentos",

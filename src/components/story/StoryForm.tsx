@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import type { Story, StoryCharacter, StoryGenre, StoryLanguage, ReadingLevel } from "@/types/database";
 import CharacterManager from "@/components/character/CharacterManager";
 import GenreCard from "./GenreCard";
-import SantaSleigh from "@/components/xmas/SantaSleigh";
+import TioDeNadal from "@/components/xmas/TioDeNadal";
 import StepGarland from "@/components/xmas/StepGarland";
 import { GENRES, GENRE_KEY_MAP } from "@/lib/utils/genre";
 import { LOCATIONS } from "@/lib/utils/location";
@@ -92,6 +92,7 @@ export default function StoryForm({
   });
   const [isGenerating, setIsGenerating] = useState(false);
   const [genStatus, setGenStatus] = useState<GenStatus>("writing");
+  const [readyStoryId, setReadyStoryId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // ── Sagas: cuentos que se pueden continuar ──────────────────────────
@@ -170,6 +171,7 @@ export default function StoryForm({
 
   const handleGenerate = async () => {
     setIsGenerating(true);
+    setReadyStoryId(null);
     setGenStatus("writing");
     setError(null);
     try {
@@ -235,7 +237,9 @@ export default function StoryForm({
           if (event.status === "retrying") setGenStatus("retrying");
           if (event.status === "finalizing") setGenStatus("finalizing");
           if (event.done && event.id) {
-            router.push(`/cuento/${event.id}`);
+            // El Tió suelta el regalo y desaparece; luego se navega (onFinished)
+            router.prefetch(`/cuento/${event.id}`);
+            setReadyStoryId(event.id);
             return;
           }
         }
@@ -612,39 +616,31 @@ export default function StoryForm({
             {/* Generate button */}
             {isGenerating ? (
               <div className="text-center py-4">
-                <SantaSleigh />
-                <div className="inline-flex items-center gap-3 text-text-secondary">
-                  <svg
-                    className="animate-spin h-5 w-5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v8H4z"
-                    />
-                  </svg>
-                  <span className="font-medium">
-                    {genStatus === "reviewing"
-                      ? t("status_reviewing")
-                      : genStatus === "retrying"
-                        ? t("status_retrying")
-                        : genStatus === "finalizing"
-                          ? t("status_finalizing")
-                          : t("writing")}
-                  </span>
-                </div>
-                <p className="text-xs text-text-secondary mt-2">
-                  {t("writing_wait")}
+                <TioDeNadal
+                  done={readyStoryId !== null}
+                  onFinished={() => {
+                    if (readyStoryId) router.push(`/cuento/${readyStoryId}`);
+                  }}
+                  label={t("tio_label")}
+                  hintPointer={t("tio_hint_pointer")}
+                  hintTouch={t("tio_hint_touch")}
+                  doneText={t("tio_done")}
+                  status={
+                    <p className="text-sm mt-1 opacity-90">
+                      {genStatus === "reviewing"
+                        ? t("status_reviewing")
+                        : genStatus === "retrying"
+                          ? t("status_retrying")
+                          : genStatus === "finalizing"
+                            ? t("status_finalizing")
+                            : t("writing")}
+                      {" · "}
+                      {t("writing_wait")}
+                    </p>
+                  }
+                />
+                <p className="text-sm text-text-secondary">
+                  {t("writing")}
                 </p>
               </div>
             ) : (

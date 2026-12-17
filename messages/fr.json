@@ -185,7 +185,11 @@
     "instructions_placeholder": "Partagez des idées pour l'intrigue : une aventure précise, une valeur à explorer, quelque chose qui s'est passé aujourd'hui…",
     "status_reviewing": "Vérification que tout est adapté aux enfants…",
     "status_retrying": "Ajustement de l'histoire…",
-    "status_finalizing": "Dernières touches…"
+    "status_finalizing": "Dernières touches…",
+    "tio_label": "Tió de Nadal : donnez-lui une petite tape",
+    "tio_hint_pointer": "Tapotez doucement le Tió avec le bâton : il vous prépare l'histoire en cadeau !",
+    "tio_hint_touch": "Tapotez doucement le Tió avec le doigt : il vous prépare l'histoire en cadeau !",
+    "tio_done": "Votre histoire est arrivée ! 🎁"
   },
   "story": {
     "back": "Retour à mes histoires",

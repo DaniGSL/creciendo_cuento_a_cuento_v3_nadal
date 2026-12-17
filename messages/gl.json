@@ -185,7 +185,11 @@
     "instructions_placeholder": "Cóntanos ideas para a trama: unha aventura concreta, un valor a traballar, algo que vos pasase hoxe…",
     "status_reviewing": "Revisando que todo sexa apropiado…",
     "status_retrying": "Axustando o conto…",
-    "status_finalizing": "Dando os últimos toques…"
+    "status_finalizing": "Dando os últimos toques…",
+    "tio_label": "Tió de Nadal: dálle un golpiño",
+    "tio_hint_pointer": "Dálle golpiños suaves ao Tió co pau: estache preparando o conto de agasallo!",
+    "tio_hint_touch": "Dálle toquiños suaves ao Tió co dedo: estache preparando o conto de agasallo!",
+    "tio_done": "O teu conto xa está aquí! 🎁"
   },
   "story": {
     "back": "Volver aos meus contos",
