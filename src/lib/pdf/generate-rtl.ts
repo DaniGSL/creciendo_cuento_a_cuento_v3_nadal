@@ -100,7 +100,8 @@ function closingHtml(lang: string, sparklePng: string): string {
           return `<bdi dir="ltr" style="${style}">${escHtml(r.text)}</bdi>`;
         })
         .join("");
-      return `<p style="margin:${i === 0 ? 0 : 6}px 24px 0;font-size:${i === 0 ? 14 : 12}px;line-height:1.6;color:${XMAS_COLORS.muted};text-align:center;">${inner}</p>`;
+      const nowrap = runs.length === 1 && runs[0].kind === "category" ? "white-space:nowrap;" : "";
+      return `<p style="${nowrap}margin:${i === 0 ? 0 : 4}px 0 0;font-size:${i === 0 ? 14 : 12}px;line-height:1.6;color:${XMAS_COLORS.muted};text-align:center;">${inner}</p>`;
     })
     .join("");
   return sparkleImg(sparklePng, 80, "0 0 12px 0") + lines;

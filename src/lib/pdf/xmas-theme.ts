@@ -277,21 +277,40 @@ export const CLOSING_TEMPLATES: Record<StoryLanguage, [string, string]> = {
 
 export type ClosingRun = { text: string; kind: "plain" | "brand" | "award" | "category" };
 
-/** Devuelve las dos líneas del pie final, troceadas en fragmentos con estilo. */
+/**
+ * Devuelve las líneas del pie final, troceadas en fragmentos con estilo.
+ * La categoría del premio va siempre sola en su propia línea para que no se
+ * parta: [marca], [texto + premio], [categoría].
+ */
 export function closingLines(language: string): ClosingRun[][] {
   const tpl = CLOSING_TEMPLATES[language as StoryLanguage] ?? CLOSING_TEMPLATES["español"];
   const values = { brand: BRAND, award: AWARD, category: AWARD_CATEGORY } as const;
-  return tpl.map((line) =>
-    line
-      .split(/(\{brand\}|\{award\}|\{category\})/)
-      .filter(Boolean)
-      .map((part): ClosingRun => {
-        const m = part.match(/^\{(brand|award|category)\}$/);
-        return m
-          ? { text: values[m[1] as keyof typeof values], kind: m[1] as ClosingRun["kind"] }
-          : { text: part, kind: "plain" };
-      })
-  );
+  const lines: ClosingRun[][] = [];
+  for (const line of tpl) {
+    let current: ClosingRun[] = [];
+    for (const part of line.split(/(\{brand\}|\{award\}|\{category\})/)) {
+      if (!part) continue;
+      const m = part.match(/^\{(brand|award|category)\}$/);
+      if (m?.[1] === "category") {
+        if (current.length) lines.push(current);
+        lines.push([{ text: AWARD_CATEGORY, kind: "category" }]);
+        current = [];
+        continue;
+      }
+      const run: ClosingRun = m
+        ? { text: values[m[1] as keyof typeof values], kind: m[1] as ClosingRun["kind"] }
+        : { text: part, kind: "plain" };
+      current.push(run);
+    }
+    // quitar espacios o comas sueltos al final de la línea
+    while (current.length && current[current.length - 1].kind === "plain" && !current[current.length - 1].text.trim()) current.pop();
+    if (current.length) {
+      const last = current[current.length - 1];
+      if (last.kind === "plain") last.text = last.text.replace(/[\s,،]+$/, "");
+      lines.push(current);
+    }
+  }
+  return lines;
 }
 
 /** Divide el contenido en párrafos (dos saltos de línea o más). */

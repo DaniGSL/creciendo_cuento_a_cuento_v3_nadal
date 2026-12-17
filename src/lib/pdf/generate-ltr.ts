@@ -38,6 +38,8 @@ type Node = any;
 
 function buildClosing(language: string): Node {
   const lines = closingLines(language).map((runs, i) => ({
+    // la categoría del premio va en una línea propia y nunca se parte
+    noWrap: runs.length === 1 && runs[0].kind === "category",
     text: runs.map((r) => ({
       text: r.text,
       bold: r.kind === "brand" || r.kind === "award",
@@ -47,7 +49,7 @@ function buildClosing(language: string): Node {
     fontSize: i === 0 ? 10.5 : 9,
     lineHeight: 1.3,
     alignment: "center",
-    margin: [20, i === 0 ? 0 : 4, 20, 0],
+    margin: [10, i === 0 ? 0 : 3, 10, 0],
   }));
 
   return {
