@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Story } from "@/types/database";
+import { isRtlStory } from "@/lib/pdf/xmas-theme";
 
 interface Props {
   story: Story;
@@ -13,7 +14,7 @@ export default function DownloadPDFButton({ story }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const isRtl = ["árabe", "urdu"].includes(story.language);
+  const isRtl = isRtlStory(story.language);
 
   const handleDownload = async () => {
     setLoading(true);
