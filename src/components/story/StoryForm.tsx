@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import type { Story, StoryCharacter, StoryGenre, StoryLanguage, ReadingLevel } from "@/types/database";
 import CharacterManager from "@/components/character/CharacterManager";
 import GenreCard from "./GenreCard";
+import SantaSleigh from "@/components/xmas/SantaSleigh";
+import StepGarland from "@/components/xmas/StepGarland";
 import { GENRES, GENRE_KEY_MAP } from "@/lib/utils/genre";
 import { LOCATIONS } from "@/lib/utils/location";
 import { READING_LEVEL_CONFIG, READING_LEVEL_KEY_MAP } from "@/lib/utils/reading-level";
@@ -245,15 +247,7 @@ export default function StoryForm({
           <span>{t("step_indicator", { step })} {step === 1 ? t("step_1_label") : step === 2 ? t("step_2_label") : t("step_3_label")}</span>
           <span>{progress}{t("completed")}</span>
         </div>
-        <div className="h-2 bg-surface-low rounded-full overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{
-              width: `${progress}%`,
-              background: "linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)",
-            }}
-          />
-        </div>
+        <StepGarland progress={progress} label={`${progress}${t("completed")}`} />
       </div>
 
       {/* Card */}
@@ -606,6 +600,7 @@ export default function StoryForm({
             {/* Generate button */}
             {isGenerating ? (
               <div className="text-center py-4">
+                <SantaSleigh />
                 <div className="inline-flex items-center gap-3 text-text-secondary">
                   <svg
                     className="animate-spin h-5 w-5"

@@ -175,6 +175,155 @@ body {
   55%, 80%      { opacity: 0.15; }
 }
 
+/* ════════════════════════════════════════════════════════════════════
+   TRANSICIONES MÁGICAS · pasar página y trineo
+   Solo transform/opacity; nunca capturan clics (pointer-events: none).
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── Pasar página tras el código de acceso (PageTurnReveal) ── */
+.page-turn {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  overflow: hidden;
+}
+/* En árabe/urdu el lomo está a la derecha: se refleja toda la capa */
+[dir="rtl"] .page-turn { transform: scaleX(-1); }
+.page-turn__shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(11, 31, 115);
+  opacity: 0.35;
+}
+.page-turn__front,
+.page-turn__flap {
+  position: absolute;
+  inset: 0;
+}
+/* Reverso de la hoja: papel, más oscuro junto al pliegue */
+.page-turn__flap {
+  transform-origin: 0 0;
+  background: linear-gradient(90deg, #FFFCF3 0%, #F6EEDB 70%, #E6D9B8 100%);
+  box-shadow: inset 0 0 60px rgba(120, 90, 30, 0.18);
+}
+/* Sombra a lo largo del pliegue (franja centrada en la línea) */
+.page-turn__fold {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 70px;
+  height: 400vmax;
+  margin: -200vmax 0 0 -35px;
+  transform-origin: 35px 200vmax;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(5, 20, 90, 0.28) 46%,
+    rgba(255, 255, 255, 0.35) 52%,
+    rgba(5, 20, 90, 0.12) 60%,
+    transparent 100%);
+}
+
+/* ── Trineo de Papá Noel mientras se genera el cuento (SantaSleigh) ── */
+.sleigh-layer {
+  position: fixed;
+  inset-inline: 0;
+  top: 18vh;
+  height: 140px;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sleigh-flight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 240px;
+  will-change: transform;
+  animation: xmas-sleigh 7s linear infinite;
+}
+.sleigh-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: xmas-sleigh-bob 1.1s ease-in-out infinite alternate;
+}
+[dir="rtl"] .sleigh-flight { animation-name: xmas-sleigh-rtl; }
+[dir="rtl"] .sleigh-svg { scale: -1 1; }
+.sleigh-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-sparkle 0.9s ease-in-out infinite;
+}
+.sleigh-sparkle:nth-of-type(2n) { animation-delay: 0.3s; }
+.sleigh-sparkle:nth-of-type(3n) { animation-delay: 0.6s; }
+/* Cruza en arco suave; el 15 % final es una pausa fuera de pantalla */
+@keyframes xmas-sleigh {
+  0%   { transform: translate3d(-260px, 50px, 0); }
+  42%  { transform: translate3d(calc(50vw - 120px), 0, 0); }
+  85%  { transform: translate3d(calc(100vw + 20px), 30px, 0); }
+  100% { transform: translate3d(calc(100vw + 20px), 30px, 0); }
+}
+@keyframes xmas-sleigh-rtl {
+  0%   { transform: translate3d(calc(100vw + 20px), 50px, 0); }
+  42%  { transform: translate3d(calc(50vw - 120px), 0, 0); }
+  85%  { transform: translate3d(-260px, 30px, 0); }
+  100% { transform: translate3d(-260px, 30px, 0); }
+}
+@keyframes xmas-sleigh-bob {
+  from { transform: translateY(0) rotate(-2deg); }
+  to   { transform: translateY(-10px) rotate(1deg); }
+}
+@media (max-width: 767px) {
+  .sleigh-layer { top: 12vh; height: 110px; }
+  .sleigh-flight { width: 170px; animation-duration: 6s; }
+}
+
+/* ── Guirnalda de luces como barra de pasos (StepGarland) ── */
+.garland {
+  position: relative;
+  height: 34px;
+}
+.garland__wire {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 22px;
+}
+.garland__bulb {
+  position: absolute;
+  width: 11px;
+  height: 15px;
+  margin-left: -5.5px;
+  border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%;
+  background: #D3DEF2;
+  box-shadow: inset -2px -2px 0 rgba(11, 31, 115, 0.08);
+  transition: background-color 350ms ease, box-shadow 350ms ease;
+}
+/* Casquillo */
+.garland__bulb::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 2.5px;
+  width: 6px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: #4B5B86;
+}
+.garland__bulb.is-on {
+  background: var(--bulb);
+  box-shadow:
+    inset -2px -2px 0 rgba(0, 0, 0, 0.12),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    0 0 10px 2px color-mix(in srgb, var(--bulb) 55%, transparent);
+  animation: xmas-bulb-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes xmas-bulb-twinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.72; }
+}
+
 /* Móvil: solo una capa de nieve y más lenta */
 @media (max-width: 767px) {
   .snowfall::after { display: none; }
@@ -190,6 +339,15 @@ body {
   .hosp-window,
   .hosp-window.blink {
     animation: none !important;
+  }
+  /* Transiciones mágicas: se omiten del todo */
+  .page-turn,
+  .sleigh-layer {
+    display: none !important;
+  }
+  .garland__bulb {
+    animation: none !important;
+    transition: none !important;
   }
   .hosp-window { opacity: 1; }
   .star-glow { opacity: 0.6; }
