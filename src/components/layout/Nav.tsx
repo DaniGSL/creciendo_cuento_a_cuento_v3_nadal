@@ -14,7 +14,6 @@ export default function Nav() {
     { href: "/generar", label: t("generate") },
     { href: "/biblioteca", label: t("library") },
     { href: "/personajes", label: t("characters") },
-    { href: "/profesionales", label: t("professionals") },
   ];
 
   return (
@@ -25,7 +24,7 @@ export default function Nav() {
         </Link>
         <nav className="flex items-center gap-6 lg:gap-10">
           {LINKS.map(({ href, label }) => {
-            const active = href === "/" ? pathname === href : pathname.startsWith(href);
+            const active = pathname === href;
             return (
               <Link
                 key={href}
