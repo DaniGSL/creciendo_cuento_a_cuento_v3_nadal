@@ -14,10 +14,32 @@ export interface CoverImage {
 /** Ancho máximo al que se reduce la imagen antes de meterla en el PDF. */
 const MAX_WIDTH_PX = 1000;
 const JPEG_QUALITY = 0.85;
+/** Parte de cada lado que se funde con el blanco del papel. */
+const FEATHER = 0.12;
 const POLL_DELAY_MS = 4000;
 const DEFAULT_BUDGET_MS = 60_000;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Funde los bordes de la imagen con el blanco (degradado en los 4 lados), así
+ * la ilustración no queda como un recuadro brusco sobre la página.
+ */
+export function featherEdges(ctx: CanvasRenderingContext2D, w: number, h: number, fraction: number): void {
+  const band = Math.round(Math.min(w, h) * fraction);
+  const edge = (x0: number, y0: number, x1: number, y1: number, rx: number, ry: number, rw: number, rh: number) => {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.35, "rgba(255,255,255,0.75)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(rx, ry, rw, rh);
+  };
+  edge(0, 0, band, 0, 0, 0, band, h); // izquierda
+  edge(w, 0, w - band, 0, w - band, 0, band, h); // derecha
+  edge(0, 0, 0, band, 0, 0, w, band); // arriba
+  edge(0, h, 0, h - band, 0, h - band, w, band); // abajo
+}
 
 async function toJpeg(blob: Blob): Promise<CoverImage> {
   const url = URL.createObjectURL(blob);
@@ -38,6 +60,7 @@ async function toJpeg(blob: Blob): Promise<CoverImage> {
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, width, height);
     ctx.drawImage(img, 0, 0, width, height);
+    featherEdges(ctx, width, height, FEATHER);
     // JPEG reducido: el PDF pesa poco y cabe en el envío por correo
     return { dataUrl: canvas.toDataURL("image/jpeg", JPEG_QUALITY), width, height };
   } finally {

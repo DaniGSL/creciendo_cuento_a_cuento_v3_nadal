@@ -10,6 +10,17 @@ interface Props {
 
 type State = { kind: "loading" } | { kind: "painting" } | { kind: "ready"; url: string } | { kind: "none" };
 
+/** Bordes difuminados: la ilustración se funde con el fondo de la tarjeta. */
+const EDGE_MASK =
+  "linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), " +
+  "linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent)";
+const SOFT_EDGES = {
+  maskImage: EDGE_MASK,
+  maskComposite: "intersect",
+  WebkitMaskImage: EDGE_MASK,
+  WebkitMaskComposite: "source-in",
+} as const;
+
 /** Hasta 2 minutos esperando si la ilustración se está pintando. */
 const BUDGET_MS = 120_000;
 
@@ -45,8 +56,8 @@ export default function StoryCover({ storyId }: Props) {
         <img
           src={state.url}
           alt={t("cover_alt")}
-          className="w-full rounded-2xl"
-          style={{ aspectRatio: "4 / 3", objectFit: "cover", boxShadow: "var(--shadow-ambient)" }}
+          className="w-full"
+          style={{ aspectRatio: "4 / 3", objectFit: "cover", ...SOFT_EDGES }}
         />
       ) : (
         <div
