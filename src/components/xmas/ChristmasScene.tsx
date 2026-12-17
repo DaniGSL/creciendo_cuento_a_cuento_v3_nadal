@@ -1,7 +1,7 @@
 /**
  * Ilustración navideña del banner: estrella dorada facetada, libro abierto
  * con páginas, hospital nevado (torre con escaleras exteriores y vestíbulo
- * iluminado) y la sierra de Collserola boscosa con su torre.
+ * iluminado) y la silueta de la sierra de Collserola con su torre.
  * SVG en línea (sin peticiones extra); las animaciones están en globals.css.
  */
 
@@ -52,43 +52,6 @@ function SnowTree({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
           </g>
         );
       })}
-    </g>
-  );
-}
-
-/** Copas redondas de bosque a lo largo de una curva: dan textura a Collserola. */
-function ForestRidge({
-  from,
-  to,
-  y,
-  r,
-  fill,
-  light,
-  seed = 1,
-}: {
-  from: number;
-  to: number;
-  y: (x: number) => number;
-  r: number;
-  fill: string;
-  light: string;
-  seed?: number;
-}) {
-  const crowns: { cx: number; cy: number; rr: number }[] = [];
-  let i = 0;
-  for (let cx = from; cx <= to; cx += r * 1.25) {
-    const jitter = ((i * 37 + seed * 11) % 7) - 3;
-    crowns.push({ cx, cy: y(cx) + jitter, rr: r + (((i * 13 + seed) % 5) - 2) });
-    i++;
-  }
-  return (
-    <g>
-      {crowns.map((c, k) => (
-        <circle key={`c${k}`} cx={c.cx} cy={c.cy} r={c.rr} fill={fill} />
-      ))}
-      {crowns.map((c, k) => (
-        <circle key={`l${k}`} cx={c.cx - c.rr * 0.3} cy={c.cy - c.rr * 0.35} r={c.rr * 0.5} fill={light} opacity={0.55} />
-      ))}
     </g>
   );
 }
@@ -176,15 +139,17 @@ export default function ChristmasScene({ label }: { label: string }) {
 
   // Perfil de Collserola: sube hacia la torre (x≈664) y baja suave a la izquierda
   const ridgeBack = (x: number) => {
-    const t = x < 664 ? (664 - x) / 380 : (x - 664) / 200;
+    const t = x < 664 ? (664 - x) / 380 : Math.min((x - 664) / 200, 1.2);
     return 172 + t * t * (x < 664 ? 150 : 30) + Math.sin(x / 31) * 4;
   };
-  const ridgeFront = (x: number) => 300 - (x - 300) * 0.1 + Math.sin(x / 27 + 1) * 6;
+  const ridgeFront = (x: number) => 300 - (Math.min(x, 720) - 300) * 0.1 + Math.sin(x / 47 + 1) * 6;
+  // La sierra sigue más allá del viewBox (overflow visible) hasta el borde derecho del banner
+  const RIGHT = 2200;
   const ridgePath = (f: (x: number) => number, from: number) =>
-    `M${from - 70} 440 ${Array.from({ length: Math.ceil((720 - from) / 12) + 1 }, (_, i) => {
-      const x = Math.min(from + i * 12, 720);
+    `M${from - 70} 440 ${Array.from({ length: Math.ceil((RIGHT - from) / 12) + 1 }, (_, i) => {
+      const x = Math.min(from + i * 12, RIGHT);
       return `L${x} ${f(x).toFixed(1)}`;
-    }).join(" ")} L720 440Z`;
+    }).join(" ")} L${RIGHT} 440Z`;
 
   return (
     <svg
@@ -192,6 +157,7 @@ export default function ChristmasScene({ label }: { label: string }) {
       role="img"
       aria-label={label}
       className="w-full h-full"
+      overflow="visible"
       preserveAspectRatio="xMidYMax meet"
     >
       <defs>
@@ -224,20 +190,10 @@ export default function ChristmasScene({ label }: { label: string }) {
           <stop offset="0%" stopColor="#FFFFFF" />
           <stop offset="100%" stopColor="#E9F1FC" />
         </linearGradient>
-        <linearGradient id="xm-fade-g" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0.9" stopColor="#fff" />
-          <stop offset="1" stopColor="#000" />
-        </linearGradient>
-        {/* Funde el borde derecho de la sierra con el cielo */}
-        <mask id="xm-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="440">
-          <rect width="720" height="440" fill="url(#xm-fade-g)" />
-        </mask>
       </defs>
 
-      <g mask="url(#xm-fade)">
       {/* ── Sierra de Collserola: colina lejana con la torre ── */}
       <path d={ridgePath(ridgeBack, 280)} fill="url(#xm-hill)" />
-      <ForestRidge from={290} to={720} y={ridgeBack} r={12} fill="#113CA4" light="#3D77DE" seed={2} />
 
       {/* Torre de Collserola */}
       <g>
@@ -259,8 +215,6 @@ export default function ChristmasScene({ label }: { label: string }) {
 
       {/* Bosque más cercano */}
       <path d={ridgePath(ridgeFront, 300)} fill="url(#xm-forest)" />
-      <ForestRidge from={300} to={720} y={ridgeFront} r={11} fill="#0B318F" light="#2A62CC" seed={5} />
-      </g>
 
       {/* ── Hospital: torre con caras laterales y escaleras exteriores ── */}
       <StairCage x={398} top={130} bottom={392} />
@@ -397,13 +351,6 @@ export default function ChristmasScene({ label }: { label: string }) {
       <g transform="matrix(-1 0 0 1 464 0)">
         <BookSide tint="#EEF5FF" />
       </g>
-      {/* hoja pasando */}
-      <path
-        d="M232 352 C252 330 282 316 320 312 C314 330 308 350 306 372 C280 366 256 366 232 376Z"
-        fill="#FFFFFF"
-        stroke="#C9DBF5"
-        strokeWidth={1.2}
-      />
       <line x1="232" y1="352" x2="232" y2="414" stroke="#9DB8E0" strokeWidth={2} />
     </svg>
   );
