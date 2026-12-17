@@ -86,6 +86,12 @@ export interface Story {
   saga_id: string | null; // agrupa capítulos de una saga (id del primer capítulo)
   chapter_number: number | null; // 1-5 dentro de la saga
   summary: string | null; // resumen corto para contexto de saga
+  // Imagen de portada (migración 009). Opcionales: no existen hasta aplicarla.
+  cover_path?: string | null; // ruta en el bucket privado story-covers
+  cover_status?: "pending" | "ready" | "failed" | null;
+  cover_attempts?: number;
+  cover_prompt?: string | null; // escena en inglés enviada al modelo
+  cover_updated_at?: string | null;
   created_at: string;
 }
 

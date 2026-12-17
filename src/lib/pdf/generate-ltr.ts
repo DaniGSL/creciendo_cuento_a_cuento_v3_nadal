@@ -3,7 +3,8 @@
  * Se llama SOLO desde componentes cliente (navegador).
  *
  * Estructura del documento:
- *  1. Portada: cenefa, título, fecha y hueco reservado para una imagen futura.
+ *  1. Portada: cenefa, título, fecha e imagen de portada (si la hay; si no,
+ *     el hueco queda en blanco).
  *  2. Páginas del cuento: cenefa arriba y abajo, título en azul en la primera,
  *     número de página centrado (la portada no se numera).
  *  3. Pie final en la última página, traducido al idioma del cuento.
@@ -13,6 +14,7 @@
  */
 
 import type { Story } from "@/types/database";
+import type { CoverImage } from "@/lib/pdf/cover-image";
 import {
   BAND_HEIGHT_PT,
   COVER_IMAGE_BOX,
@@ -21,6 +23,7 @@ import {
   bandSvg,
   closingLines,
   coverTitleSize,
+  fitInBox,
   formatStoryDate,
   pageTitleSize,
   pdfFilename,
@@ -59,8 +62,20 @@ function buildClosing(language: string): Node {
   };
 }
 
+/** Imagen de portada centrada en su hueco; sin imagen, el hueco queda en blanco. */
+function coverImageNode(contentWidth: number, cover?: CoverImage | null): Node {
+  if (cover?.dataUrl) {
+    const { width, height } = fitInBox(cover.width, cover.height, COVER_IMAGE_BOX.width, COVER_IMAGE_BOX.height);
+    return { image: cover.dataUrl, width, height, alignment: "center" };
+  }
+  return {
+    canvas: [{ type: "rect", x: 0, y: 0, w: COVER_IMAGE_BOX.width, h: COVER_IMAGE_BOX.height, lineWidth: 0, lineColor: "#FFFFFF" }],
+    margin: [(contentWidth - COVER_IMAGE_BOX.width) / 2, 0, 0, 0],
+  };
+}
+
 /** Exportada para poder generar el PDF en tests de Node. */
-export function buildLtrDocDefinition(story: Story): Node {
+export function buildLtrDocDefinition(story: Story, coverImage?: CoverImage | null): Node {
   const contentWidth = PAGE.width - PAGE.marginX * 2;
   const band = bandSvg();
   const date = formatStoryDate(story.created_at, story.language);
@@ -84,11 +99,7 @@ export function buildLtrDocDefinition(story: Story): Node {
       margin: [10, 0, 10, 14],
     },
     date ? { text: date, fontSize: 11, color: XMAS_COLORS.muted, alignment: "center", margin: [0, 0, 0, 28] } : null,
-    // Hueco reservado para la ilustración de portada (fase futura): se deja en blanco.
-    {
-      canvas: [{ type: "rect", x: 0, y: 0, w: COVER_IMAGE_BOX.width, h: COVER_IMAGE_BOX.height, lineWidth: 0, lineColor: "#FFFFFF" }],
-      margin: [(contentWidth - COVER_IMAGE_BOX.width) / 2, 0, 0, 0],
-    },
+    coverImageNode(contentWidth, coverImage),
   ].filter(Boolean);
 
   return {
@@ -151,16 +162,16 @@ async function _initPdfMake(): Promise<any> {
 // ─── Public exports ───────────────────────────────────────────────────────────
 
 /** Downloads the PDF directly in the browser. */
-export async function generateLtrPdf(story: Story): Promise<void> {
+export async function generateLtrPdf(story: Story, cover?: CoverImage | null): Promise<void> {
   const pdfMake = await _initPdfMake();
-  const doc = pdfMake.createPdf(buildLtrDocDefinition(story));
+  const doc = pdfMake.createPdf(buildLtrDocDefinition(story, cover));
   await doc.download(pdfFilename(story.title));
 }
 
 /** Returns the PDF as a base64 string (no download). */
-export async function getLtrPdfBase64(story: Story): Promise<string> {
+export async function getLtrPdfBase64(story: Story, cover?: CoverImage | null): Promise<string> {
   const pdfMake = await _initPdfMake();
-  const doc = pdfMake.createPdf(buildLtrDocDefinition(story));
+  const doc = pdfMake.createPdf(buildLtrDocDefinition(story, cover));
   // pdfmake v0.3.x: getBase64() is async and returns a Promise directly
   return doc.getBase64();
 }

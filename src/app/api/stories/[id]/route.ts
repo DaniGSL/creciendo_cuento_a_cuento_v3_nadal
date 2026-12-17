@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerClient } from "@/lib/supabase/server";
 import { requireSession } from "@/lib/auth/session";
+import { deleteCover } from "@/lib/cover/service";
 
 const UpdateStorySchema = z
   .object({
@@ -96,7 +97,7 @@ export async function DELETE(_request: NextRequest, { params }: RouteContext) {
 
     const { data: existing } = await supabase
       .from("stories")
-      .select("profile_id")
+      .select("*")
       .eq("id", id)
       .single();
 
@@ -106,6 +107,9 @@ export async function DELETE(_request: NextRequest, { params }: RouteContext) {
 
     const { error } = await supabase.from("stories").delete().eq("id", id);
     if (error) throw error;
+
+    // La imagen de portada se borra también (no bloquea si falla)
+    await deleteCover(existing.cover_path);
 
     return new NextResponse(null, { status: 204 });
   } catch (e) {
