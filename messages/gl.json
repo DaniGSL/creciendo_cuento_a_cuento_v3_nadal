@@ -227,7 +227,9 @@
     "edit_rejected_reason": "Motivo: {reason}",
     "edit_error": "Non se puido gardar. Téntao de novo.",
     "edit_session_expired": "A sesión de edición caducou. Introduce de novo o contrasinal.",
-    "edit_lock": "Saír do modo profesional"
+    "edit_lock": "Saír do modo profesional",
+    "cover_alt": "Ilustración do conto",
+    "cover_painting": "Estamos pintando a ilustración do conto…"
   },
   "onboarding": {
     "title": "Benvida, familia!",

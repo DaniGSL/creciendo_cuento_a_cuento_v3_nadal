@@ -227,7 +227,9 @@
     "edit_rejected_reason": "Motif : {reason}",
     "edit_error": "Impossible d'enregistrer. Réessaie.",
     "edit_session_expired": "La session de modification a expiré. Saisis de nouveau le mot de passe.",
-    "edit_lock": "Quitter le mode professionnel"
+    "edit_lock": "Quitter le mode professionnel",
+    "cover_alt": "Illustration du conte",
+    "cover_painting": "Nous peignons l'illustration du conte…"
   },
   "onboarding": {
     "title": "Bienvenue, famille !",

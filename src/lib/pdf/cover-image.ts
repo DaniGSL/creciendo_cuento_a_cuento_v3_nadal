@@ -1,5 +1,5 @@
 /**
- * cover-image.ts — Obtiene la imagen de portada del cuento para el PDF.
+ * cover-image.ts — Obtiene la imagen de portada del cuento (PDF y lector).
  * Solo navegador. Nunca lanza: si algo falla devuelve null y el PDF se
  * genera igual, sin imagen.
  */
@@ -47,30 +47,55 @@ async function toJpeg(blob: Blob): Promise<CoverImage> {
 
 /**
  * Pide la portada al servidor. Si se está generando (202), espera y vuelve
- * a preguntar hasta agotar el tiempo. Cualquier otro caso: null.
+ * a preguntar hasta agotar el tiempo. Devuelve la imagen tal cual o null.
+ * `onPending` se llama la primera vez que el servidor responde 202.
  */
-export async function fetchCoverImage(storyId: string, budgetMs = DEFAULT_BUDGET_MS): Promise<CoverImage | null> {
+export async function fetchCoverBlob(
+  storyId: string,
+  budgetMs = DEFAULT_BUDGET_MS,
+  onPending?: () => void,
+  signal?: AbortSignal
+): Promise<Blob | null> {
   const deadline = Date.now() + budgetMs;
+  let notified = false;
   try {
-    while (Date.now() < deadline) {
+    while (Date.now() < deadline && !signal?.aborted) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), Math.max(1000, deadline - Date.now()));
+      const abort = () => controller.abort();
+      signal?.addEventListener("abort", abort);
+      const timer = setTimeout(abort, Math.max(1000, deadline - Date.now()));
       let res: Response;
       try {
         res = await fetch(`/api/stories/${storyId}/cover`, { method: "POST", signal: controller.signal });
       } finally {
         clearTimeout(timer);
+        signal?.removeEventListener("abort", abort);
       }
       if (res.status === 200) {
         const blob = await res.blob();
-        if (!blob.type.startsWith("image/")) return null;
-        return await toJpeg(blob);
+        return blob.type.startsWith("image/") ? blob : null;
       }
       if (res.status !== 202) return null;
+      if (!notified) {
+        notified = true;
+        onPending?.();
+      }
       await sleep(POLL_DELAY_MS);
     }
   } catch (e) {
-    console.warn("Portada no disponible, el PDF sale sin imagen:", e);
+    if (!signal?.aborted) console.warn("Portada no disponible:", e);
   }
   return null;
+}
+
+/** Portada lista para el PDF (JPEG reducido), o null: el PDF sale sin imagen. */
+export async function fetchCoverImage(storyId: string, budgetMs = DEFAULT_BUDGET_MS): Promise<CoverImage | null> {
+  const blob = await fetchCoverBlob(storyId, budgetMs);
+  if (!blob) return null;
+  try {
+    return await toJpeg(blob);
+  } catch (e) {
+    console.warn("Portada ilegible, el PDF sale sin imagen:", e);
+    return null;
+  }
 }

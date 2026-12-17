@@ -227,7 +227,9 @@
     "edit_rejected_reason": "Reason: {reason}",
     "edit_error": "Could not save. Please try again.",
     "edit_session_expired": "The editing session has expired. Enter the password again.",
-    "edit_lock": "Leave professional mode"
+    "edit_lock": "Leave professional mode",
+    "cover_alt": "Story illustration",
+    "cover_painting": "We're painting the story's illustration…"
   },
   "onboarding": {
     "title": "Welcome, family!",
