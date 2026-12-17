@@ -31,9 +31,9 @@ Reply ONLY with the paragraph. If the story cannot be illustrated safely under t
 
 /** Estilo fijo de todas las portadas. */
 export const COVER_STYLE =
-  "Children's picture book cover illustration, warm and colourful, soft watercolour and gouache style with gentle textures, " +
-  "friendly rounded shapes, cheerful expressions, bright natural light, cosy and hopeful mood, suitable for young children. " +
-  "Full-bleed illustration with no border.";
+  "Hand-drawn children's picture book illustration made with coloured pencils on white paper: visible pencil strokes and soft hatching, " +
+  "warm and cheerful colours, friendly rounded shapes, gentle expressions, cosy and hopeful mood, suitable for young children. " +
+  "The drawing fades softly into the white paper towards the edges, like a vignette, with no hard border or frame.";
 
 /** Lo que nunca debe aparecer en la imagen. */
 export const COVER_RESTRICTIONS =

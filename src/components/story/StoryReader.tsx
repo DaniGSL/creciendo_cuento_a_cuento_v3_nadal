@@ -9,6 +9,7 @@ import { getGenreStyle, GENRE_KEY_MAP } from "@/lib/utils/genre";
 import { READING_LEVEL_KEY_MAP } from "@/lib/utils/reading-level";
 import DownloadPDFButton from "@/components/story/DownloadPDFButton";
 import SendEmailButton from "@/components/story/SendEmailButton";
+import StoryCover from "@/components/story/StoryCover";
 import {
   ProfessionalEditAccess,
   StoryEditForm,
@@ -216,6 +217,9 @@ export default function StoryReader({
             {story.title}
           </h1>
         </div>
+
+        {/* Ilustración de portada */}
+        <StoryCover storyId={story.id} />
 
         {/* Actions */}
         <div className="px-6 pb-4 flex items-center gap-4 flex-wrap">

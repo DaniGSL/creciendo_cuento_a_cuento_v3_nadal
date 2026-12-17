@@ -227,7 +227,9 @@
     "edit_rejected_reason": "Motivo: {reason}",
     "edit_error": "Não foi possível guardar. Tenta novamente.",
     "edit_session_expired": "A sessão de edição expirou. Introduz novamente a palavra-passe.",
-    "edit_lock": "Sair do modo profissional"
+    "edit_lock": "Sair do modo profissional",
+    "cover_alt": "Ilustração do conto",
+    "cover_painting": "Estamos a pintar a ilustração do conto…"
   },
   "onboarding": {
     "title": "Bem-vinda, família!",

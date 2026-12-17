@@ -62,7 +62,7 @@ describe("respuesta de Gemini", () => {
     vi.unstubAllEnvs();
   });
 
-  it("llama al endpoint v1 con la clave en cabecera y formato 4:3 1K", async () => {
+  it("llama al endpoint v1 con la clave en cabecera y formato 4:3", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     const fetchMock = vi.fn(async () =>
       new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/png", data: png } }] } }] }), { status: 200 })
@@ -74,7 +74,7 @@ describe("respuesta de Gemini", () => {
     expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-key");
     expect(url).not.toContain("test-key");
     const body = JSON.parse(init.body as string);
-    expect(body.generationConfig.responseFormat.image).toEqual({ aspectRatio: "4:3", imageSize: "1K" });
+    expect(body.generationConfig.responseFormat.image).toEqual({ aspectRatio: "ASPECT_RATIO_FOUR_BY_THREE" });
   });
 
   it("si el formato da 400, reintenta sin formato", async () => {
@@ -138,8 +138,8 @@ describe("PDF con imagen de portada", () => {
 
   it("encaja la imagen 4:3 en el hueco sin deformarla", () => {
     const { width, height } = fitInBox(1024, 768, COVER_IMAGE_BOX.width, COVER_IMAGE_BOX.height);
-    expect(width).toBeCloseTo(340);
-    expect(height).toBeCloseTo(255);
+    expect(width).toBeCloseTo(COVER_IMAGE_BOX.width);
+    expect(height).toBeCloseTo(COVER_IMAGE_BOX.width * 0.75);
   });
 
   it("pone la imagen debajo del título y el PDF se genera", async () => {
