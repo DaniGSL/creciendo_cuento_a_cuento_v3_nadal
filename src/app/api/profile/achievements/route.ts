@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { requireSession } from "@/lib/auth/session";
+import { SAGAS_ENABLED } from "@/lib/features";
 
 /**
  * Logros de gamificación. Se calculan al vuelo a partir de los cuentos del
@@ -115,8 +116,12 @@ export async function GET() {
       a("stories_5", "✍️", totalStories, 5),
       a("stories_25", "🏆", totalStories, 25),
       a("stories_50", "👑", totalStories, 50),
-      a("first_saga", "📚", sagasStarted, 1),
-      a("saga_complete", "🐉", maxSagaLength, 5),
+      ...(SAGAS_ENABLED
+        ? [
+            a("first_saga", "📚", sagasStarted, 1),
+            a("saga_complete", "🐉", maxSagaLength, 5),
+          ]
+        : []),
       a("polyglot", "🌍", languages, 3),
       a("critic", "⭐", ratedCount, 5),
       a("collector", "❤️", favoritesCount, 5),

@@ -14,6 +14,7 @@ import {
   ProfessionalEditAccess,
   StoryEditForm,
 } from "@/components/story/ProfessionalEditor";
+import { SAGAS_ENABLED } from "@/lib/features";
 
 const STORY_LANGUAGE_KEY_MAP: Record<StoryLanguage, string> = {
   "español":   "lang_espanol",
@@ -66,7 +67,8 @@ export default function StoryReader({
   const [sendingModal, setSendingModal] = useState(false);
 
   const canContinueSaga =
-    story.saga_id === null || (isLastChapter && sagaLength < 5);
+    SAGAS_ENABLED &&
+    (story.saga_id === null || (isLastChapter && sagaLength < 5));
 
   const interceptLeave = (e: React.MouseEvent, href: string) => {
     if (rating !== null || rateDismissed) return; // ya valorado o descartado
