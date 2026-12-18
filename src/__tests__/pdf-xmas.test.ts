@@ -7,6 +7,11 @@ import {
   AWARD_CATEGORY,
   BRAND,
   CLOSING_TEMPLATES,
+  COVER_LOGO_BOX,
+  HOSPITAL,
+  INITIATIVE_TEMPLATES,
+  PAGE,
+  BAND_HEIGHT_PT,
   STORY_LOCALES,
   bandSvg,
   closingLines,
@@ -58,6 +63,18 @@ describe("pie final del PDF", () => {
   it("mantiene el premio en catalán en todos los idiomas", () => {
     expect(AWARD).toBe("Premi Jo Innovo 2026");
     expect(AWARD_CATEGORY).toBe("Atenció centrada en la persona i orientada a valor");
+  });
+
+  it.each(LANGUAGES)("%s cierra con la línea de la iniciativa del hospital", (lang) => {
+    const lines = closingLines(lang);
+    const last = lines[lines.length - 1];
+    expect(last.some((r) => r.kind === "hospital" && r.text === HOSPITAL)).toBe(true);
+    expect(INITIATIVE_TEMPLATES[lang]).toContain("{hospital}");
+  });
+
+  it("en español dice exactamente la frase pedida", () => {
+    const lines = closingLines("español");
+    expect(lines[lines.length - 1].map((r) => r.text).join("")).toBe("Una iniciativa del Hospital Vall d'Hebron. Barcelona");
   });
 
   it("usa español si el idioma es desconocido", () => {
@@ -124,6 +141,22 @@ describe("PDF LTR con pdfmake (generación real en Node)", () => {
     const title = "Weihnachtsbaumschmuckherstellungsgeschichte ".repeat(6);
     const buffer: Buffer = await pdfmake.createPdf(buildLtrDocDefinition(story("alemán", title))).getBuffer();
     expect(buffer.subarray(0, 5).toString()).toBe("%PDF-");
+  });
+
+  it("justifica los párrafos del cuento", () => {
+    const def = buildLtrDocDefinition(story("catalán"));
+    const paras = def.content.filter((n: { fontSize?: number; text?: unknown }) => n?.fontSize === 13.5);
+    expect(paras.length).toBe(2);
+    for (const p of paras) expect(p.alignment).toBe("justify");
+  });
+
+  it("pone el logo del hospital solo en la portada, encima de la cenefa inferior", () => {
+    const def = buildLtrDocDefinition(story("español"));
+    const logo = def.background(1).find((n: { image?: string }) => n.image);
+    expect(logo.image).toMatch(/^data:image\/png;base64,/);
+    expect(def.background(2).some((n: { image?: string }) => n.image)).toBe(false);
+    expect(COVER_LOGO_BOX.x + COVER_LOGO_BOX.width).toBeCloseTo(PAGE.width - PAGE.marginX);
+    expect(COVER_LOGO_BOX.y + COVER_LOGO_BOX.height).toBeLessThan(PAGE.height - BAND_HEIGHT_PT);
   });
 
   it("la portada no lleva número y la primera página del cuento es la 1", () => {
