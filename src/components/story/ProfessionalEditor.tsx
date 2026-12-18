@@ -3,6 +3,12 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Story } from "@/types/database";
+import StoryCover from "@/components/story/StoryCover";
+import {
+  MAX_COVER_REQUEST_LENGTH,
+  MAX_COVER_TOTAL,
+  coverRegenerationsLeft,
+} from "@/lib/cover/limits";
 
 /* ─── Botón + modal de contraseña ─────────────────────────────────────── */
 
@@ -162,6 +168,149 @@ export function ProfessionalEditAccess({
   );
 }
 
+/* ─── Rehacer la ilustración ──────────────────────────────────────────── */
+
+interface CoverRedoProps {
+  storyId: string;
+  attempts: number;
+  onCoverChanged: (attempts: number) => void;
+  onEditorExpired: () => void;
+}
+
+type RedoNotice = { kind: "ok" | "error"; text: string } | null;
+
+/**
+ * Muestra la ilustración actual y permite rehacerla con una petición breve
+ * (p. ej. "que solo salga el gato"). La petición se suma al cuento cuando el
+ * servidor describe la escena; nunca se envía tal cual al modelo de imágenes.
+ */
+function CoverRedo({ storyId, attempts, onCoverChanged, onEditorExpired }: CoverRedoProps) {
+  const t = useTranslations("story");
+  const [wish, setWish] = useState("");
+  const [working, setWorking] = useState(false);
+  const [notice, setNotice] = useState<RedoNotice>(null);
+  const [version, setVersion] = useState(0);
+  const remaining = coverRegenerationsLeft({ cover_attempts: attempts });
+
+  const redo = async () => {
+    if (working || remaining <= 0) return;
+    setWorking(true);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/stories/${storyId}/cover/regenerate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ request: wish.trim() || undefined }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (typeof data.remaining === "number") onCoverChanged(MAX_COVER_TOTAL - data.remaining);
+      if (res.ok) {
+        setVersion((v) => v + 1);
+        setWish("");
+        setNotice({ kind: "ok", text: t("cover_redo_done") });
+        return;
+      }
+      if (res.status === 403) {
+        setNotice({ kind: "error", text: t("edit_session_expired") });
+        onEditorExpired();
+        return;
+      }
+      const key =
+        data.error === "busy" ? "cover_redo_busy"
+        : data.error === "limit" ? "cover_redo_none_left"
+        : data.error === "unsafe" ? "cover_redo_unsafe"
+        : data.error === "disabled" ? "cover_redo_disabled"
+        : "cover_redo_failed";
+      setNotice({ kind: "error", text: t(key) });
+    } catch {
+      setNotice({ kind: "error", text: t("cover_redo_failed") });
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const fieldClass =
+    "w-full px-4 py-2.5 rounded-xl border-2 border-transparent bg-surface-low text-text-primary outline-none focus:border-[var(--color-primary)]";
+
+  return (
+    <section className="space-y-3">
+      <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+        {t("cover_redo_title")}
+      </span>
+
+      <div className="-mx-6">
+        {working ? (
+          <div className="px-6 pb-4">
+            <div
+              role="status"
+              className="w-full rounded-2xl flex flex-col items-center justify-center gap-2 text-sm text-text-secondary animate-pulse text-center px-4"
+              style={{ aspectRatio: "4 / 3", background: "rgba(30,111,224,0.08)" }}
+            >
+              <span aria-hidden="true" className="text-3xl">🎨</span>
+              {t("cover_redo_working")}
+            </div>
+          </div>
+        ) : (
+          <StoryCover key={version} storyId={storyId} />
+        )}
+      </div>
+
+      {remaining > 0 ? (
+        <>
+          <p className="text-xs text-text-secondary">{t("cover_redo_hint")}</p>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              dir="auto"
+              value={wish}
+              onChange={(e) => setWish(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  redo();
+                }
+              }}
+              maxLength={MAX_COVER_REQUEST_LENGTH}
+              disabled={working}
+              placeholder={t("cover_redo_placeholder")}
+              aria-label={t("cover_redo_placeholder")}
+              className={`${fieldClass} text-sm flex-1 disabled:opacity-50`}
+            />
+            <button
+              type="button"
+              onClick={redo}
+              disabled={working}
+              className="px-5 py-2.5 rounded-xl text-sm font-semibold transition-opacity disabled:opacity-40 whitespace-nowrap"
+              style={{ background: "rgba(30,111,224,0.12)", color: "var(--color-primary-dark)" }}
+            >
+              🎨 {t("cover_redo_button")}
+            </button>
+          </div>
+          <p className="text-xs text-text-secondary">{t("cover_redo_left", { count: remaining })}</p>
+        </>
+      ) : (
+        <p className="text-xs text-text-secondary">{t("cover_redo_none_left")}</p>
+      )}
+
+      {notice && (
+        <p
+          role={notice.kind === "error" ? "alert" : "status"}
+          className="rounded-xl px-4 py-2.5 text-sm"
+          style={
+            notice.kind === "ok"
+              ? { background: "rgba(95,167,119,0.12)", color: "#2F6B43" }
+              : { background: "rgba(192,57,43,0.08)", color: "#C0392B" }
+          }
+        >
+          {notice.text}
+        </p>
+      )}
+
+      <hr className="border-black/5" />
+    </section>
+  );
+}
+
 /* ─── Formulario de edición ───────────────────────────────────────────── */
 
 interface EditFormProps {
@@ -170,6 +319,8 @@ interface EditFormProps {
   onCancel: () => void;
   onSaved: (story: Story) => void;
   onEditorExpired: () => void;
+  /** La ilustración se ha rehecho: nuevo número de intentos usados. */
+  onCoverChanged: (attempts: number) => void;
 }
 
 export function StoryEditForm({
@@ -178,6 +329,7 @@ export function StoryEditForm({
   onCancel,
   onSaved,
   onEditorExpired,
+  onCoverChanged,
 }: EditFormProps) {
   const t = useTranslations("story");
   const [title, setTitle] = useState(story.title);
@@ -225,6 +377,13 @@ export function StoryEditForm({
 
   return (
     <div className="px-6 py-6 space-y-4">
+      <CoverRedo
+        storyId={story.id}
+        attempts={story.cover_attempts ?? 0}
+        onCoverChanged={onCoverChanged}
+        onEditorExpired={onEditorExpired}
+      />
+
       <label className="block">
         <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
           {t("edit_title_label")}

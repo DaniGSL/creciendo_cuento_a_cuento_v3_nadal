@@ -238,7 +238,19 @@
     "edit_session_expired": "A sesión de edición caducou. Introduce de novo o contrasinal.",
     "edit_lock": "Saír do modo profesional",
     "cover_alt": "Ilustración do conto",
-    "cover_painting": "Estamos pintando a ilustración do conto…"
+    "cover_painting": "Estamos pintando a ilustración do conto…",
+    "cover_redo_title": "Ilustración",
+    "cover_redo_hint": "Non convence a imaxe? Podes refacela. Se queres, engade unha petición breve (por exemplo: «que só saia o gato»).",
+    "cover_redo_placeholder": "Petición para a nova imaxe (opcional)",
+    "cover_redo_button": "Refacer a imaxe",
+    "cover_redo_working": "Pintando a nova imaxe… pode tardar ata un minuto.",
+    "cover_redo_done": "Imaxe nova lista.",
+    "cover_redo_left": "{count, plural, one {Queda # intento} other {Quedan # intentos}}",
+    "cover_redo_none_left": "Xa non quedan intentos para refacer a imaxe deste conto.",
+    "cover_redo_busy": "A imaxe xa se está pintando. Agarda un momento e volve probar.",
+    "cover_redo_unsafe": "Non se puido facer unha imaxe axeitada con esa petición. Proba con outra.",
+    "cover_redo_failed": "Non se puido refacer a imaxe. Mantense a anterior.",
+    "cover_redo_disabled": "As ilustracións non están dispoñibles neste momento."
   },
   "onboarding": {
     "title": "Benvida, familia!",
