@@ -17,6 +17,7 @@ import {
   STORY_LENGTH_PAGES,
   type StoryLength,
 } from "@/lib/utils/reading-level";
+import { SAGAS_ENABLED } from "@/lib/features";
 
 type Step = 1 | 2 | 3;
 
@@ -110,6 +111,7 @@ export default function StoryForm({
 
   // Elegibles: cuentos sueltos, o el ÚLTIMO capítulo de sagas con <5 capítulos
   const sagaCandidates = useMemo(() => {
+    if (!SAGAS_ENABLED) return [];
     const bySaga = new Map<string, SagaCandidate[]>();
     const standalone: SagaCandidate[] = [];
     for (const s of allStories) {
@@ -143,7 +145,7 @@ export default function StoryForm({
 
   // Preselección al llegar desde «Continuar la saga» de un cuento
   useEffect(() => {
-    if (!continueFromId || allStories.length === 0) return;
+    if (!SAGAS_ENABLED || !continueFromId || allStories.length === 0) return;
     const target = allStories.find((s) => s.id === continueFromId);
     if (!target) return;
     // Si es un capítulo intermedio, continuar desde el último de su saga

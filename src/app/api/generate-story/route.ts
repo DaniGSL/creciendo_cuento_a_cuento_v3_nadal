@@ -20,6 +20,7 @@ import {
   countWords,
 } from "@/lib/utils/reading-level";
 import type { StoryCharacter, StoryGenre, StoryLanguage } from "@/types/database";
+import { SAGAS_ENABLED } from "@/lib/features";
 
 export const maxDuration = 300;
 
@@ -108,6 +109,13 @@ export async function POST(request: NextRequest) {
   let sagaId: string | null = null;
   let chapterNumber: number | null = null;
   let firstChapterNeedsBackfill: string | null = null;
+
+  if (parsed.data.continueFromStoryId && !SAGAS_ENABLED) {
+    return NextResponse.json(
+      { error: "Las sagas no están disponibles en esta campaña" },
+      { status: 403 }
+    );
+  }
 
   if (parsed.data.continueFromStoryId) {
     const { data: origin } = await supabase

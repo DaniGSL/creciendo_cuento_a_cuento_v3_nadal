@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Story, StoryGenre } from "@/types/database";
 import StoryCard from "@/components/story/StoryCard";
 import { GENRE_STYLES, GENRES, GENRE_KEY_MAP, getGenreStyle } from "@/lib/utils/genre";
+import { SAGAS_ENABLED } from "@/lib/features";
 
 type StoryPreview = Pick<
   Story,
@@ -266,7 +267,7 @@ function SagaCard({ saga }: { saga: SagaGroup }) {
               {c.chapter_number ?? "?"}
             </Link>
           ))}
-          {saga.chapters.length < 5 && (
+          {SAGAS_ENABLED && saga.chapters.length < 5 && (
             <Link
               href={`/generar?continuar=${last.id}`}
               className="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold border-2 border-dashed transition-transform active:scale-95"
