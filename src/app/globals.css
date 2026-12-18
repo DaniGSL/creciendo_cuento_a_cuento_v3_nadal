@@ -252,7 +252,7 @@ body {
 .tio-stage {
   position: relative;
   width: min(94vw, 600px);
-  aspect-ratio: 300 / 210;
+  aspect-ratio: 320 / 230;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;

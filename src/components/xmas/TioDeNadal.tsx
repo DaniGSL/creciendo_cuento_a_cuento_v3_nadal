@@ -25,10 +25,10 @@ type Burst = { id: number; x: number; y: number };
 
 /** Huecos del montón de regalos (coordenadas del viewBox), de abajo arriba. */
 const SLOTS: { x: number; y: number }[] = [
-  { x: 14, y: 166 }, { x: 34, y: 166 }, { x: 54, y: 166 }, { x: 74, y: 166 },
-  { x: 24, y: 152 }, { x: 44, y: 152 }, { x: 64, y: 152 },
-  { x: 34, y: 138 }, { x: 54, y: 138 },
-  { x: 44, y: 124 },
+  { x: -26, y: 190 }, { x: -6, y: 190 }, { x: 14, y: 190 }, { x: 34, y: 190 },
+  { x: -16, y: 176 }, { x: 4, y: 176 }, { x: 24, y: 176 },
+  { x: -6, y: 162 }, { x: 14, y: 162 },
+  { x: 4, y: 148 },
 ];
 const GIFT_COLORS: [string, string][] = [
   ["#1E6FE0", "#FCC900"],
@@ -39,7 +39,7 @@ const GIFT_COLORS: [string, string][] = [
   ["#FFFFFF", "#D7263D"],
 ];
 /** Punto por donde salen los regalos: bajo la manta, en la parte trasera. */
-const SPAWN = { x: 104, y: 138 };
+const SPAWN = { x: 62, y: 178 };
 const MAX_BURSTS = 6;
 
 function prefersReducedMotion() {
@@ -212,7 +212,7 @@ export default function TioDeNadal({
                 if (e.detail === 0) hit();
               }}
             >
-              <svg viewBox="0 0 300 180" className="tio-svg" aria-hidden="true">
+              <svg viewBox="-40 0 320 200" className="tio-svg" aria-hidden="true">
                 <defs>
                   <linearGradient id="tio-bark" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="#A9713C" />
@@ -255,70 +255,103 @@ export default function TioDeNadal({
                 </g>
 
                 <g key={hitKey} className={`tio-body${hitKey > 0 ? " is-hit" : ""}`}>
-                  {/* Patitas */}
-                  <g stroke="#5E3A1C" strokeWidth={7} strokeLinecap="round">
-                    <path d="M226 140 L230 166" />
-                    <path d="M248 138 L256 165" />
+                  {/* Vista frontal-lateral: la parte trasera descansa en el suelo
+                      bajo la manta y la delantera se alza sobre dos patitas. */}
+
+                  {/* Patitas delanteras */}
+                  <g strokeLinecap="round">
+                    <path d="M198 150 L186 191" stroke="#4A2C14" strokeWidth={10} />
+                    <path d="M198 150 L186 191" stroke="#8A5A2E" strokeWidth={4} transform="translate(-1.5 -1)" />
+                    <path d="M236 148 L248 190" stroke="#4A2C14" strokeWidth={10} />
+                    <path d="M236 148 L248 190" stroke="#8A5A2E" strokeWidth={4} transform="translate(-1.5 -1)" />
                   </g>
 
-                  {/* Tronco */}
-                  <rect x={96} y={92} width={170} height={60} rx={28} fill="url(#tio-bark)" />
-                  <g stroke="#5E3A1C" strokeWidth={2} strokeLinecap="round" fill="none" opacity={0.55}>
-                    <path d="M170 100 q14 3 26 0" />
-                    <path d="M160 140 q18 4 34 -1" />
-                    <path d="M200 120 q10 2 18 0" />
-                  </g>
-                  {/* Nudo */}
-                  <ellipse cx={186} cy={146} rx={6} ry={3} fill="#6B4423" />
-
-                  {/* Manta (tapa la parte trasera) */}
+                  {/* Tronco en escorzo (de la parte trasera a la cara) */}
                   <path
-                    d="M90 104 Q104 82 140 84 Q172 82 190 98 L194 150 Q176 160 160 154 Q140 162 122 154 Q104 162 88 152 Z"
+                    d="M92 118 Q150 80 206 50 L232 158 Q166 172 104 184 Q70 182 70 152 Q70 126 92 118 Z"
+                    fill="url(#tio-bark)"
+                  />
+                  <g stroke="#4A2C14" strokeWidth={2} strokeLinecap="round" fill="none" opacity={0.5}>
+                    <path d="M150 92 q16 -9 30 -18" />
+                    <path d="M164 150 q18 -4 34 -8" />
+                    <path d="M170 116 q10 -4 20 -9" />
+                    <path d="M156 128 q8 -2 14 -5" />
+                  </g>
+                  <ellipse cx={186} cy={134} rx={5} ry={3.4} fill="#5E3A1C" transform="rotate(-20 186 134)" />
+
+                  {/* Manta sobre la parte trasera, cayendo hasta el suelo */}
+                  <path
+                    d="M58 186 Q52 152 68 128 Q98 102 138 84 Q156 76 170 74 Q180 118 178 170 Q162 178 150 174 Q136 184 120 180 Q100 190 84 184 Q72 192 58 186 Z"
                     fill="url(#tio-blanket)"
                   />
-                  <g stroke="#FCC900" strokeWidth={2.4} fill="none" opacity={0.95}>
-                    <path d="M92 140 Q120 148 150 144 Q176 142 193 138" />
-                    <path d="M94 132 Q122 140 152 136 Q178 134 193 130" strokeWidth={1.2} />
+                  <g stroke="#FCC900" strokeWidth={2.6} fill="none" opacity={0.95}>
+                    <path d="M60 168 Q110 156 177 150" />
+                    <path d="M106 96 Q112 140 104 186" />
+                    <path d="M146 80 Q156 128 150 174" />
                   </g>
-                  <g fill="#FFFFFF" opacity={0.9}>
-                    <circle cx={118} cy={110} r={1.6} />
-                    <circle cx={146} cy={102} r={1.6} />
-                    <circle cx={172} cy={112} r={1.6} />
-                    <circle cx={132} cy={122} r={1.6} />
-                    <circle cx={160} cy={124} r={1.6} />
+                  <g stroke="#FFFFFF" strokeWidth={1.2} fill="none" opacity={0.7}>
+                    <path d="M62 160 Q110 148 177 142" />
+                    <path d="M112 93 Q118 140 112 182" />
+                    <path d="M152 78 Q162 128 157 172" />
+                  </g>
+                  {/* Pliegues */}
+                  <g stroke="#7A1020" strokeWidth={1.6} fill="none" opacity={0.45} strokeLinecap="round">
+                    <path d="M84 150 q4 16 0 32" />
+                    <path d="M132 120 q6 24 2 56" />
                   </g>
 
-                  {/* Cara (extremo cortado del tronco) */}
-                  <ellipse cx={262} cy={122} rx={24} ry={31} fill="url(#tio-face)" />
-                  <ellipse cx={262} cy={122} rx={16} ry={21} fill="none" stroke="#C99459" strokeWidth={1.2} opacity={0.6} />
+                  {/* Cara: extremo cortado del tronco, girado hacia quien mira */}
+                  <ellipse cx={218} cy={104} rx={50} ry={56} fill="#5E3A1C" transform="rotate(-6 218 104)" />
+                  <ellipse cx={220} cy={104} rx={44} ry={50} fill="url(#tio-face)" transform="rotate(-6 220 104)" />
+                  <g fill="none" stroke="#C99459" strokeWidth={1.1} opacity={0.45}>
+                    <ellipse cx={222} cy={106} rx={30} ry={35} transform="rotate(-6 222 106)" />
+                    <ellipse cx={224} cy={108} rx={16} ry={19} transform="rotate(-6 224 108)" />
+                  </g>
+                  {/* Cejas */}
+                  <g stroke="#3A2410" strokeWidth={2.4} strokeLinecap="round" fill="none">
+                    <path d="M194 80 q7 -6 15 -2" />
+                    <path d="M228 77 q8 -5 15 1" />
+                  </g>
                   <g className="tio-eyes-open">
-                    <circle cx={255} cy={114} r={3.4} fill="#2A1A0E" />
-                    <circle cx={270} cy={114} r={3.4} fill="#2A1A0E" />
-                    <circle cx={256.2} cy={112.8} r={1.1} fill="#fff" />
-                    <circle cx={271.2} cy={112.8} r={1.1} fill="#fff" />
+                    <ellipse cx={202} cy={93} rx={5.6} ry={7.4} fill="#1E140A" />
+                    <ellipse cx={235} cy={91} rx={5.6} ry={7.4} fill="#1E140A" />
+                    <circle cx={204} cy={90} r={2} fill="#fff" />
+                    <circle cx={237} cy={88} r={2} fill="#fff" />
                   </g>
-                  <g className="tio-eyes-happy" stroke="#2A1A0E" strokeWidth={2.4} strokeLinecap="round" fill="none">
-                    <path d="M251 115 q4 -5 8 0" />
-                    <path d="M266 115 q4 -5 8 0" />
+                  <g className="tio-eyes-happy" stroke="#1E140A" strokeWidth={3} strokeLinecap="round" fill="none">
+                    <path d="M196 95 q6 -8 12 0" />
+                    <path d="M229 93 q6 -8 12 0" />
                   </g>
-                  <circle cx={250} cy={124} r={3.6} fill="#F28C9B" opacity={0.75} />
-                  <circle cx={275} cy={124} r={3.6} fill="#F28C9B" opacity={0.75} />
-                  <path d="M253 126 Q262 136 271 126" stroke="#2A1A0E" strokeWidth={2.4} strokeLinecap="round" fill="none" />
-                  <ellipse cx={262} cy={121} rx={2.4} ry={1.8} fill="#B87444" />
+                  {/* Mofletes */}
+                  <ellipse cx={194} cy={113} rx={7} ry={5} fill="#F28C9B" opacity={0.7} />
+                  <ellipse cx={245} cy={110} rx={7} ry={5} fill="#F28C9B" opacity={0.7} />
+                  {/* Boca sonriente */}
+                  <path d="M199 120 Q220 146 243 117 Q221 130 199 120 Z" fill="#6E1B12" />
+                  <path d="M211 131 Q220 137 230 129 Q222 128 211 131 Z" fill="#E86A7A" />
+                  {/* Nariz de rama que sobresale */}
+                  <g>
+                    <path d="M214 105 Q218 98 228 100 L236 104 Q238 110 232 112 L222 113 Q214 112 214 105 Z" fill="#8A5A2E" />
+                    <ellipse cx={234.5} cy={107.5} rx={3.6} ry={4.4} fill="#E3B97E" transform="rotate(-10 234.5 107.5)" />
+                    <ellipse cx={234.5} cy={107.5} rx={1.6} ry={2} fill="#C99459" transform="rotate(-10 234.5 107.5)" />
+                  </g>
 
-                  {/* Barretina */}
-                  <path d="M240 96 C238 76 252 62 272 66 C284 70 286 86 284 96 Z" fill="url(#tio-cap)" />
-                  <path d="M244 76 C240 64 252 58 262 60 C246 58 226 64 214 82 Q212 90 218 88 C226 78 236 76 246 82 Z" fill="url(#tio-cap)" />
-                  <circle cx={216} cy={87} r={3.2} fill="#7A1020" />
-                  <path d="M238 94 Q262 100 286 94 L286 100 Q262 106 238 100 Z" fill="#7A1020" />
+                  {/* Barretina: banda, copa y punta caída hacia atrás */}
+                  <path d="M180 64 C178 36 206 18 232 22 C254 26 264 42 262 58 Q222 46 180 64 Z" fill="url(#tio-cap)" />
+                  <path d="M226 24 C198 10 160 22 146 54 Q147 63 155 60 C166 42 188 36 212 40 Z" fill="url(#tio-cap)" />
+                  <path d="M150 52 Q146 60 152 64 Q158 62 156 56 Z" fill="#7A1020" />
+                  <path d="M176 62 Q220 44 264 56 L264 66 Q220 54 178 72 Z" fill="#7A1020" />
 
                   {/* Zona sensible a los golpes */}
-                  <rect className="tio-hitbox" x={86} y={58} width={206} height={112} rx={30} fill="transparent" />
+                  <path
+                    className="tio-hitbox"
+                    d="M52 190 L60 120 L140 70 L180 14 L268 30 L274 110 L256 196 L170 196 Z"
+                    fill="transparent"
+                  />
                 </g>
 
                 {/* Regalo grande final: el cuento */}
                 {phase !== "play" && (
-                  <g className="tio-big-gift" style={{ transform: `translate(${SPAWN.x - 40}px, 168px)` }}>
+                  <g className="tio-big-gift" style={{ transform: `translate(${SPAWN.x - 46}px, 192px)` }}>
                     <GiftBox color="#1E6FE0" ribbon="#FCC900" w={44} h={36} />
                   </g>
                 )}
