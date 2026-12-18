@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Resend } from "resend";
 import { createServerClient } from "@/lib/supabase/server";
 import { requireSession } from "@/lib/auth/session";
+import { hasEditorAccess } from "@/lib/auth/editor";
 import { hashCode, decryptLabel } from "@/lib/auth/hash";
 
 const TO_EMAIL = process.env.PRINT_EMAIL ?? "creciendocuentoacuento@gmail.com";
@@ -52,6 +53,13 @@ async function resolveProfileLabel(profileId: string): Promise<string | null> {
 export async function POST(req: NextRequest, { params }: RouteContext) {
   try {
     const session = await requireSession();
+
+    // Campaña de Navidad: el envío a imprenta solo está disponible para
+    // profesionales (misma cookie que la edición, PROFESSIONAL_EDIT_PASSWORD).
+    if (!(await hasEditorAccess(session.profileId))) {
+      return NextResponse.json({ error: "locked" }, { status: 403 });
+    }
+
     const { id } = await params;
 
     // Validate body

@@ -204,6 +204,7 @@
     "pdf_error": "No s'ha pogut generar el PDF. Torna-ho a provar.",
     "send_email": "Enviar PDF",
     "send_email_aria": "Enviar el conte per correu",
+    "send_unavailable": "En aquesta campanya aquesta opció no estarà disponible. Disculpeu les molèsties.",
     "sending": "Enviant…",
     "sent": "Enviat!",
     "send_error": "Error en enviar",

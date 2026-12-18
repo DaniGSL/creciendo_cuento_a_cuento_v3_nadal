@@ -204,6 +204,7 @@
     "pdf_error": "No se pudo generar el PDF. Inténtalo de nuevo.",
     "send_email": "Enviar PDF",
     "send_email_aria": "Enviar cuento por email",
+    "send_unavailable": "En esta campaña esta opción no estará disponible. Sentimos las molestias.",
     "sending": "Enviando…",
     "sent": "¡Enviado!",
     "send_error": "Error al enviar",

@@ -242,7 +242,11 @@ export default function StoryReader({
           <DownloadPDFButton story={story} />
 
           {/* Send PDF by email */}
-          <SendEmailButton story={story} />
+          <SendEmailButton
+            story={story}
+            locked={!editorAccess}
+            onLocked={() => setEditorAccess(false)}
+          />
 
           {/* Rating */}
           <div className="flex items-center gap-1 ml-auto">
