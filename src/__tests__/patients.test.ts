@@ -8,6 +8,7 @@ import {
   BED_MAX,
   NAME_MAX,
   MAX_REVIEWERS,
+  RATING_COMMENT_MAX,
 } from "@/lib/professionals/patients";
 import { encryptLabel, decryptLabel } from "@/lib/auth/hash";
 
@@ -63,6 +64,28 @@ describe("PatchPatientSchema", () => {
   it("rejects unknown actions and bad ids", () => {
     expect(PatchPatientSchema.safeParse({ action: "drop_table" }).success).toBe(false);
     expect(PatchPatientSchema.safeParse({ action: "link_story", storyId: "1 OR 1=1" }).success).toBe(false);
+  });
+});
+
+describe("PatchPatientSchema rate_story", () => {
+  const ids = { reviewerId: crypto.randomUUID(), storyId: crypto.randomUUID() };
+  const rate = (extra: object) =>
+    PatchPatientSchema.safeParse({ action: "rate_story", ...ids, ...extra }).success;
+
+  it("accepts 5 stars without a comment", () => {
+    expect(rate({ rating: 5 })).toBe(true);
+  });
+  it("requires a reason below 5 stars", () => {
+    expect(rate({ rating: 4 })).toBe(false);
+    expect(rate({ rating: 3, comment: "   " })).toBe(false);
+    expect(rate({ rating: 3, comment: "Final muy brusco" })).toBe(true);
+    expect(rate({ rating: 1, comment: "النهاية سريعة" })).toBe(true);
+  });
+  it("rejects out-of-range or non-integer ratings and long comments", () => {
+    expect(rate({ rating: 0, comment: "x" })).toBe(false);
+    expect(rate({ rating: 6 })).toBe(false);
+    expect(rate({ rating: 4.5, comment: "x" })).toBe(false);
+    expect(rate({ rating: 2, comment: "a".repeat(RATING_COMMENT_MAX + 1) })).toBe(false);
   });
 });
 

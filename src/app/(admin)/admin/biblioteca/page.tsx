@@ -18,9 +18,12 @@ interface StoryRow {
   is_favorite: boolean;
   rating: number | null;
   created_at: string;
+  /** Media de las valoraciones del área de profesionales (null = sin valorar). */
+  pro_avg: number | null;
+  pro_ratings: { rating: number; comment: string | null; date: string }[];
 }
 
-type SortKey = keyof Omit<StoryRow, "content" | "profileId">;
+type SortKey = keyof Omit<StoryRow, "content" | "profileId" | "pro_ratings">;
 type SortDir = "asc" | "desc";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -143,6 +146,7 @@ export default function AdminBiblioteca() {
     { key: "reading_time", label: "Duración" },
     { key: "created_at",   label: "Fecha" },
     { key: "rating",       label: "⭐" },
+    { key: "pro_avg",      label: "⭐ Prof." },
   ];
 
   return (
@@ -294,6 +298,15 @@ export default function AdminBiblioteca() {
                           {s.rating !== null ? `${s.rating} ⭐` : "—"}
                           {s.is_favorite && <span className="ml-1 text-red-400 text-xs">♥</span>}
                         </td>
+                        {/* Valoración profesionales */}
+                        <td className="px-4 py-3 text-center text-gray-700 whitespace-nowrap">
+                          {s.pro_avg !== null ? (
+                            <>
+                              {s.pro_avg} ⭐
+                              <span className="ml-1 text-gray-400 text-xs">({s.pro_ratings.length})</span>
+                            </>
+                          ) : "—"}
+                        </td>
                         {/* Toggle icon */}
                         <td className="px-4 py-3 text-center text-gray-400">
                           <span className="text-base leading-none select-none">
@@ -305,7 +318,7 @@ export default function AdminBiblioteca() {
                       {/* Expanded content row */}
                       {expandedId === s.id && (
                         <tr key={`${s.id}-content`} className="border-b border-blue-100 bg-blue-50">
-                          <td colSpan={9} className="px-6 py-4">
+                          <td colSpan={10} className="px-6 py-4">
                             <div className="mb-2">
                               <span className="text-xs font-semibold text-blue-700 uppercase tracking-wide">
                                 {s.title}
@@ -314,6 +327,23 @@ export default function AdminBiblioteca() {
                                 {s.label ?? "Sin etiqueta"} · {s.language} · {LEVEL_LABELS[s.reading_level] ?? s.reading_level} · {s.reading_time} min · {fmt(s.created_at)}
                               </span>
                             </div>
+                            {s.pro_ratings.length > 0 && (
+                              <div className="mb-3 rounded-xl bg-white border border-amber-100 p-3 space-y-1.5">
+                                <p className="text-xs font-semibold text-amber-700 uppercase tracking-wide">
+                                  Valoración de profesionales
+                                </p>
+                                <ul className="space-y-1">
+                                  {s.pro_ratings.map((r, idx) => (
+                                    <li key={idx} className="text-sm text-gray-700">
+                                      <span className="text-amber-500">{"★".repeat(r.rating)}</span>
+                                      <span className="text-gray-300">{"★".repeat(5 - r.rating)}</span>
+                                      {r.comment && <span className="ml-2 italic">“{r.comment}”</span>}
+                                      <span className="ml-2 text-xs text-gray-400">{fmt(r.date)}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
                             <div className="max-h-96 overflow-y-auto rounded-xl bg-white border border-blue-100 p-4 text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
                               {s.content}
                             </div>
