@@ -204,6 +204,7 @@
     "pdf_error": "Could not generate the PDF. Please try again.",
     "send_email": "Send PDF",
     "send_email_aria": "Send story by email",
+    "send_unavailable": "This option won't be available during this campaign. Sorry for the inconvenience.",
     "sending": "Sending…",
     "sent": "Sent!",
     "send_error": "Error sending",

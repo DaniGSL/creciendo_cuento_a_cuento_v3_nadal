@@ -204,6 +204,7 @@
     "pdf_error": "Non se puido xerar o PDF. Inténtao de novo.",
     "send_email": "Enviar PDF",
     "send_email_aria": "Enviar o conto por correo",
+    "send_unavailable": "Nesta campaña esta opción non estará dispoñible. Sentimos as molestias.",
     "sending": "Enviando…",
     "sent": "Enviado!",
     "send_error": "Erro ao enviar",

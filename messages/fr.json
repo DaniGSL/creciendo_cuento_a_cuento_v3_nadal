@@ -204,6 +204,7 @@
     "pdf_error": "Impossible de générer le PDF. Veuillez réessayer.",
     "send_email": "Envoyer PDF",
     "send_email_aria": "Envoyer l'histoire par email",
+    "send_unavailable": "Cette option ne sera pas disponible pendant cette campagne. Désolés pour la gêne occasionnée.",
     "sending": "Envoi en cours…",
     "sent": "Envoyé !",
     "send_error": "Erreur d'envoi",

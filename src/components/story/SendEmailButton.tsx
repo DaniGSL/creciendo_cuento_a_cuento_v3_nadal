@@ -8,13 +8,23 @@ type State = "idle" | "generating" | "sending" | "done" | "error";
 
 interface Props {
   story: Story;
+  /** Campaña de Navidad: solo profesionales (modo profesional desbloqueado). */
+  locked: boolean;
+  /** La cookie de profesional caducó mientras la página estaba abierta. */
+  onLocked?: () => void;
 }
 
-export default function SendEmailButton({ story }: Props) {
+export default function SendEmailButton({ story, locked, onLocked }: Props) {
   const t = useTranslations("story");
   const [state, setState] = useState<State>("idle");
+  const [showNotice, setShowNotice] = useState(false);
 
   const handleSend = async () => {
+    if (locked) {
+      setShowNotice((v) => !v);
+      return;
+    }
+    setShowNotice(false);
     setState("generating");
     try {
       const { getPdfBase64 } = await import("@/lib/pdf/get-pdf-base64");
@@ -29,6 +39,12 @@ export default function SendEmailButton({ story }: Props) {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
+        if (res.status === 403 && data.error === "locked") {
+          setState("idle");
+          setShowNotice(true);
+          onLocked?.();
+          return;
+        }
         throw new Error(data.error ?? "Error al enviar");
       }
 
@@ -50,6 +66,7 @@ export default function SendEmailButton({ story }: Props) {
         onClick={handleSend}
         disabled={isBusy || state === "done"}
         aria-label={t("send_email_aria")}
+        aria-expanded={locked ? showNotice : undefined}
         className="flex items-center gap-1.5 text-sm transition-colors disabled:opacity-50"
         style={{
           color:
@@ -95,6 +112,23 @@ export default function SendEmailButton({ story }: Props) {
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
           </svg>
+        ) : locked ? (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
+            />
+          </svg>
         ) : (
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -127,6 +161,15 @@ export default function SendEmailButton({ story }: Props) {
             : t("send_email")}
         </span>
       </button>
+      {showNotice && (
+        <p
+          role="status"
+          className="mt-2 max-w-xs rounded-xl px-3 py-2 text-xs"
+          style={{ background: "rgba(217,119,6,0.10)", color: "#92400E" }}
+        >
+          {t("send_unavailable")}
+        </p>
+      )}
     </div>
   );
 }
