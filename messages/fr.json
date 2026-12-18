@@ -238,7 +238,19 @@
     "edit_session_expired": "La session de modification a expiré. Saisis de nouveau le mot de passe.",
     "edit_lock": "Quitter le mode professionnel",
     "cover_alt": "Illustration du conte",
-    "cover_painting": "Nous peignons l'illustration du conte…"
+    "cover_painting": "Nous peignons l'illustration du conte…",
+    "cover_redo_title": "Illustration",
+    "cover_redo_hint": "L'image ne convient pas ? Vous pouvez la refaire. Si vous voulez, ajoutez une courte demande (par exemple : « seulement le chat »).",
+    "cover_redo_placeholder": "Demande pour la nouvelle image (facultatif)",
+    "cover_redo_button": "Refaire l'image",
+    "cover_redo_working": "Nous peignons la nouvelle image… cela peut prendre jusqu'à une minute.",
+    "cover_redo_done": "Nouvelle image prête.",
+    "cover_redo_left": "{count, plural, one {# essai restant} other {# essais restants}}",
+    "cover_redo_none_left": "Il ne reste plus d'essais pour refaire l'image de ce conte.",
+    "cover_redo_busy": "L'image est déjà en cours. Attendez un instant et réessayez.",
+    "cover_redo_unsafe": "Impossible de faire une image adaptée avec cette demande. Essayez-en une autre.",
+    "cover_redo_failed": "L'image n'a pas pu être refaite. L'ancienne est conservée.",
+    "cover_redo_disabled": "Les illustrations ne sont pas disponibles pour le moment."
   },
   "onboarding": {
     "title": "Bienvenue, famille !",

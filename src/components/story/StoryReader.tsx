@@ -208,6 +208,7 @@ export default function StoryReader({
               router.refresh();
             }}
             onEditorExpired={() => setEditorAccess(false)}
+            onCoverChanged={(attempts) => setStory((s) => ({ ...s, cover_attempts: attempts }))}
           />
         ) : (
         <>

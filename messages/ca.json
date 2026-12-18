@@ -238,7 +238,19 @@
     "edit_session_expired": "La sessió d'edició ha caducat. Torna a introduir la contrasenya.",
     "edit_lock": "Sortir del mode professional",
     "cover_alt": "Il·lustració del conte",
-    "cover_painting": "Estem pintant la il·lustració del conte…"
+    "cover_painting": "Estem pintant la il·lustració del conte…",
+    "cover_redo_title": "Il·lustració",
+    "cover_redo_hint": "No convenç la imatge? Pots refer-la. Si vols, afegeix una petició breu (per exemple: «que només surti el gat»).",
+    "cover_redo_placeholder": "Petició per a la nova imatge (opcional)",
+    "cover_redo_button": "Refer la imatge",
+    "cover_redo_working": "Pintant la nova imatge… pot trigar fins a un minut.",
+    "cover_redo_done": "Imatge nova a punt.",
+    "cover_redo_left": "{count, plural, one {Queda # intent} other {Queden # intents}}",
+    "cover_redo_none_left": "Ja no queden intents per refer la imatge d'aquest conte.",
+    "cover_redo_busy": "La imatge ja s'està pintant. Espera un moment i torna-ho a provar.",
+    "cover_redo_unsafe": "No s'ha pogut fer una imatge adequada amb aquesta petició. Prova'n una altra.",
+    "cover_redo_failed": "No s'ha pogut refer la imatge. Es manté l'anterior.",
+    "cover_redo_disabled": "Les il·lustracions no estan disponibles en aquest moment."
   },
   "onboarding": {
     "title": "Benvinguda, família!",

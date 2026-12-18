@@ -238,7 +238,19 @@
     "edit_session_expired": "The editing session has expired. Enter the password again.",
     "edit_lock": "Leave professional mode",
     "cover_alt": "Story illustration",
-    "cover_painting": "We're painting the story's illustration…"
+    "cover_painting": "We're painting the story's illustration…",
+    "cover_redo_title": "Illustration",
+    "cover_redo_hint": "Not happy with the picture? You can redo it. If you like, add a short request (for example: \"only the cat\").",
+    "cover_redo_placeholder": "Request for the new picture (optional)",
+    "cover_redo_button": "Redo picture",
+    "cover_redo_working": "Painting the new picture… this can take up to a minute.",
+    "cover_redo_done": "New picture ready.",
+    "cover_redo_left": "{count, plural, one {# try left} other {# tries left}}",
+    "cover_redo_none_left": "There are no tries left to redo this story's picture.",
+    "cover_redo_busy": "The picture is already being painted. Wait a moment and try again.",
+    "cover_redo_unsafe": "We couldn't make a suitable picture with that request. Try another one.",
+    "cover_redo_failed": "The picture couldn't be redone. The previous one is kept.",
+    "cover_redo_disabled": "Illustrations aren't available right now."
   },
   "onboarding": {
     "title": "Welcome, family!",
