@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { LinkableStory, Patient, PatientStoryLink, StoryRating } from "@/types/patients";
@@ -10,6 +10,7 @@ import {
   NAME_MAX,
   RATING_COMMENT_MAX,
   REVIEWER_MAX,
+  summarizePatient,
 } from "@/lib/professionals/patients";
 
 type Status = "locked" | "loading" | "ready" | "error";
@@ -20,6 +21,36 @@ const primaryBtn =
   "px-4 py-2 rounded-xl text-sm font-semibold text-white transition-opacity disabled:opacity-40";
 const ghostBtn =
   "px-3 py-1.5 rounded-xl text-xs font-medium text-text-secondary bg-surface-low hover:text-text-primary transition-colors disabled:opacity-50";
+
+/* ─── Preferencia de vista (fichas / tabla), recordada en este navegador ── */
+
+type ViewMode = "cards" | "table";
+const VIEW_KEY = "professionals-view";
+const viewListeners = new Set<() => void>();
+
+function readView(): ViewMode {
+  try {
+    return window.localStorage.getItem(VIEW_KEY) === "table" ? "table" : "cards";
+  } catch {
+    return "cards";
+  }
+}
+function writeView(mode: ViewMode) {
+  try {
+    window.localStorage.setItem(VIEW_KEY, mode);
+  } catch {
+    /* modo privado: solo dura esta visita */
+  }
+  viewListeners.forEach((l) => l());
+}
+function subscribeView(listener: () => void) {
+  viewListeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    viewListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
 
 /** Separa una lista de nombres escrita a mano (comas latinas o árabes, punto y coma). */
 function splitNames(input: string): string[] {
@@ -288,7 +319,9 @@ function PatientCard({ patient, linkable, busy, patch, remove }: CardProps) {
 
   return (
     <article
-      className="bg-surface-card rounded-2xl p-5 space-y-4"
+      id={`patient-${patient.id}`}
+      tabIndex={-1}
+      className="bg-surface-card rounded-2xl p-5 space-y-4 outline-none scroll-mt-24"
       style={{ boxShadow: "var(--shadow-ambient)", opacity: patient.archived ? 0.8 : 1 }}
     >
       {/* Cabecera */}
@@ -450,6 +483,109 @@ function PatientCard({ patient, linkable, busy, patch, remove }: CardProps) {
   );
 }
 
+/* ─── Vista de tabla (todos los pacientes, sin decir quién lo ha hecho) ── */
+
+function PatientTable({ patients, onOpen }: { patients: Patient[]; onOpen: (id: string) => void }) {
+  const t = useTranslations("professionals");
+  const rows = [...patients.filter((p) => !p.archived), ...patients.filter((p) => p.archived)].map((p) => ({
+    patient: p,
+    summary: summarizePatient(p),
+  }));
+  const generated = rows.filter((r) => r.patient.storyGenerated).length;
+  const reviewed = rows.filter((r) => r.summary.reviewed).length;
+
+  const th = "px-3 py-2 text-start text-xs font-semibold uppercase tracking-wide text-text-secondary whitespace-nowrap";
+  const td = "px-3 py-2 align-top text-sm text-text-primary";
+  const yes = <span className="font-semibold" style={{ color: "var(--color-primary-dark)" }}>✓</span>;
+  const no = <span className="text-text-secondary">○</span>;
+
+  return (
+    <section className="space-y-3" aria-label={t("table_view")}>
+      <h2 className="font-display font-bold text-text-primary">
+        {t("active_patients")} <span className="text-text-secondary font-normal">({patients.length})</span>
+      </h2>
+      <p className="text-xs text-text-secondary">
+        {t("table_summary", { generated, reviewed, total: patients.length })}
+      </p>
+      {rows.length === 0 ? (
+        <p className="text-sm text-text-secondary">{t("empty")}</p>
+      ) : (
+        <div className="bg-surface-card rounded-2xl overflow-x-auto" style={{ boxShadow: "var(--shadow-ambient)" }}>
+          <table className="w-full min-w-[36rem] border-collapse">
+            <thead className="bg-surface-low">
+              <tr>
+                <th scope="col" className={th}>{t("bed_label")}</th>
+                <th scope="col" className={th}>{t("col_patient")}</th>
+                <th scope="col" className={`${th} text-center`}>{t("check_generated")}</th>
+                <th scope="col" className={`${th} text-center`}>{t("col_reviewed")}</th>
+                <th scope="col" className={`${th} text-center`}>{t("col_rating")}</th>
+                <th scope="col" className={th}>{t("stories")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ patient: p, summary: s }) => (
+                <tr key={p.id} className="border-t border-[var(--color-surface-low,#eee)]" style={{ opacity: p.archived ? 0.6 : 1 }}>
+                  <td className={`${td} whitespace-nowrap font-semibold`}><bdi>{p.bed}</bdi></td>
+                  <td className={td}>
+                    <button
+                      type="button"
+                      onClick={() => onOpen(p.id)}
+                      className="text-start underline decoration-dotted underline-offset-2 hover:text-[var(--color-primary)]"
+                      title={t("table_open_card")}
+                    >
+                      <bdi>{p.name}</bdi>
+                    </button>
+                    {s.done && <span className="ms-1.5" title={t("all_done")} aria-label={t("all_done")}>✅</span>}
+                    {p.archived && <span className="ms-1.5 text-xs text-text-secondary">({t("archived_badge")})</span>}
+                  </td>
+                  <td className={`${td} text-center`} aria-label={p.storyGenerated ? t("yes") : t("no")}>
+                    {p.storyGenerated ? yes : no}
+                  </td>
+                  <td className={`${td} text-center whitespace-nowrap`}>
+                    {s.reviewersTotal === 0 ? (
+                      <span className="text-text-secondary" title={t("no_reviewers")}>—</span>
+                    ) : s.reviewed ? (
+                      <span title={t("reviewed_count", { done: s.reviewersDone, total: s.reviewersTotal })}>{yes}</span>
+                    ) : (
+                      <span className="text-text-secondary" title={t("reviewed_count", { done: s.reviewersDone, total: s.reviewersTotal })}>
+                        {s.reviewersDone}/{s.reviewersTotal}
+                      </span>
+                    )}
+                  </td>
+                  <td className={`${td} text-center whitespace-nowrap`}>
+                    {s.ratingAvg === null ? (
+                      <span className="text-text-secondary">—</span>
+                    ) : (
+                      <span title={t("rating_avg", { avg: s.ratingAvg, count: s.ratingCount })}>
+                        <span style={{ color: "#E8A317" }} aria-hidden>★</span> {s.ratingAvg.toLocaleString()}
+                      </span>
+                    )}
+                  </td>
+                  <td className={td}>
+                    {p.stories.length === 0 ? (
+                      <span className="text-text-secondary">—</span>
+                    ) : (
+                      <ul className="space-y-0.5">
+                        {p.stories.map((st) => (
+                          <li key={st.id}>
+                            <Link href={`/profesionales/cuento/${st.id}`} className="underline" style={{ color: "var(--color-primary)" }}>
+                              <bdi>{st.title}</bdi>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /* ─── Área completa ───────────────────────────────────────────────────── */
 
 export default function ProfessionalArea({ initialUnlocked }: { initialUnlocked: boolean }) {
@@ -460,6 +596,19 @@ export default function ProfessionalArea({ initialUnlocked }: { initialUnlocked:
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [confirmPurge, setConfirmPurge] = useState(false);
+  const view = useSyncExternalStore(subscribeView, readView, () => "cards" as ViewMode);
+  const [openArchived, setOpenArchived] = useState(false);
+
+  /** Desde la tabla: pasa a fichas y lleva a la del paciente. */
+  const openCard = (id: string) => {
+    if (patients.find((x) => x.id === id)?.archived) setOpenArchived(true);
+    writeView("cards");
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`patient-${id}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      el?.focus({ preventScroll: true });
+    });
+  };
 
   /** Interpreta errores comunes; devuelve true si la respuesta fue OK. */
   const handle = useCallback(
@@ -575,6 +724,24 @@ export default function ProfessionalArea({ initialUnlocked }: { initialUnlocked:
         <>
           <AddPatientForm onCreate={create} />
 
+          <div role="group" aria-label={t("view_label")} className="inline-flex rounded-xl bg-surface-low p-1 text-sm">
+            {(["cards", "table"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={view === mode}
+                onClick={() => writeView(mode)}
+                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${view === mode ? "bg-surface-card text-text-primary shadow-sm" : "text-text-secondary hover:text-text-primary"}`}
+              >
+                {mode === "cards" ? `🗂️ ${t("cards_view")}` : `📋 ${t("table_view")}`}
+              </button>
+            ))}
+          </div>
+
+          {view === "table" && <PatientTable patients={patients} onOpen={openCard} />}
+
+          {view === "cards" && (
+          <>
           <section className="space-y-4" aria-label={t("active_patients")}>
             <h2 className="font-display font-bold text-text-primary">
               {t("active_patients")} <span className="text-text-secondary font-normal">({active.length})</span>
@@ -586,7 +753,7 @@ export default function ProfessionalArea({ initialUnlocked }: { initialUnlocked:
           </section>
 
           {archived.length > 0 && (
-            <details className="space-y-4">
+            <details className="space-y-4" open={openArchived} onToggle={(e) => setOpenArchived(e.currentTarget.open)}>
               <summary className="cursor-pointer font-display font-bold text-text-primary">
                 {t("archived_patients")} <span className="text-text-secondary font-normal">({archived.length})</span>
               </summary>
@@ -596,6 +763,8 @@ export default function ProfessionalArea({ initialUnlocked }: { initialUnlocked:
                 ))}
               </div>
             </details>
+          )}
+          </>
           )}
 
           {patients.length > 0 && (

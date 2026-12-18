@@ -335,6 +335,19 @@
     "purge_text": "Permanently deletes all patients and their people in charge. Stories are not deleted.",
     "purge_button": "Delete all patients…",
     "purge_confirm": "Yes, delete all {count} patients",
-    "back": "Back to professionals area"
+    "back": "Back to professionals area",
+    "view_label": "View",
+    "cards_view": "Cards",
+    "table_view": "Table",
+    "table_summary": "{total} patients · {generated} with story generated · {reviewed} reviewed",
+    "col_patient": "Patient",
+    "col_reviewed": "Story reviewed",
+    "col_rating": "Rating",
+    "table_open_card": "Open the patient's card",
+    "archived_badge": "archived",
+    "yes": "Yes",
+    "no": "No",
+    "reviewed_count": "{done} of {total} reviews done",
+    "rating_avg": "Average {avg} out of 5 ({count} ratings)"
   }
 }

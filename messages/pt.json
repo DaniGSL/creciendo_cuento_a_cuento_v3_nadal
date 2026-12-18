@@ -335,6 +335,19 @@
     "purge_text": "Apaga definitivamente todos os pacientes e os seus responsáveis. Os contos não são apagados.",
     "purge_button": "Apagar todos os pacientes…",
     "purge_confirm": "Sim, apagar os {count} pacientes",
-    "back": "Voltar à área profissionais"
+    "back": "Voltar à área profissionais",
+    "view_label": "Vista",
+    "cards_view": "Fichas",
+    "table_view": "Tabela",
+    "table_summary": "{total} pacientes · {generated} com conto gerado · {reviewed} revistos",
+    "col_patient": "Paciente",
+    "col_reviewed": "Conto revisto",
+    "col_rating": "Avaliação",
+    "table_open_card": "Abrir a ficha do paciente",
+    "archived_badge": "arquivado",
+    "yes": "Sim",
+    "no": "Não",
+    "reviewed_count": "{done} de {total} revisões feitas",
+    "rating_avg": "Média {avg} de 5 ({count} avaliações)"
   }
 }

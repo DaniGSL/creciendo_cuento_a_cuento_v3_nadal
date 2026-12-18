@@ -335,6 +335,19 @@
     "purge_text": "تمام مریضوں اور ان کے ذمہ داران کو مستقل طور پر حذف کرتا ہے۔ کہانیاں حذف نہیں ہوتیں۔",
     "purge_button": "تمام مریض حذف کریں…",
     "purge_confirm": "ہاں، تمام مریض حذف کریں ({count})",
-    "back": "پیشہ ور افراد کے حصے پر واپس"
+    "back": "پیشہ ور افراد کے حصے پر واپس",
+    "view_label": "منظر",
+    "cards_view": "کارڈ",
+    "table_view": "جدول",
+    "table_summary": "{total} مریض · {generated} کی کہانی تیار · {reviewed} کا جائزہ مکمل",
+    "col_patient": "مریض",
+    "col_reviewed": "کہانی کا جائزہ",
+    "col_rating": "درجہ بندی",
+    "table_open_card": "مریض کا کارڈ کھولیں",
+    "archived_badge": "محفوظ شدہ",
+    "yes": "ہاں",
+    "no": "نہیں",
+    "reviewed_count": "{total} میں سے {done} جائزے مکمل",
+    "rating_avg": "اوسط {avg} از 5 ({count} درجہ بندیاں)"
   }
 }

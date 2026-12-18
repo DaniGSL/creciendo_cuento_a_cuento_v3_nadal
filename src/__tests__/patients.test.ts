@@ -4,6 +4,7 @@ import {
   CreatePatientSchema,
   PatchPatientSchema,
   sortPatients,
+  summarizePatient,
   cleanText,
   BED_MAX,
   NAME_MAX,
@@ -116,3 +117,33 @@ describe("patient name encryption", () => {
   });
 });
 
+
+describe("summarizePatient (vista de tabla, sin nombres)", () => {
+  const rev = (reviewed: boolean, ratings: number[] = []) => ({
+    id: crypto.randomUUID(),
+    name: "Ana",
+    reviewed,
+    ratings: ratings.map((rating) => ({ storyId: "s", rating, comment: null })),
+  });
+
+  it("counts reviewers and averages ratings", () => {
+    const s = summarizePatient({ storyGenerated: true, reviewers: [rev(true, [5]), rev(false, [4])] });
+    expect(s).toMatchObject({ reviewersTotal: 2, reviewersDone: 1, reviewed: false, ratingAvg: 4.5, ratingCount: 2, done: false });
+  });
+
+  it("is done only when generated and every reviewer reviewed", () => {
+    expect(summarizePatient({ storyGenerated: true, reviewers: [rev(true), rev(true)] }).done).toBe(true);
+    expect(summarizePatient({ storyGenerated: false, reviewers: [rev(true)] }).done).toBe(false);
+    expect(summarizePatient({ storyGenerated: true, reviewers: [] }).done).toBe(false);
+  });
+
+  it("rounds the average to one decimal and returns null without ratings", () => {
+    expect(summarizePatient({ storyGenerated: true, reviewers: [rev(true, [5, 4, 4])] }).ratingAvg).toBe(4.3);
+    expect(summarizePatient({ storyGenerated: true, reviewers: [rev(true)] }).ratingAvg).toBeNull();
+  });
+
+  it("never exposes reviewer names", () => {
+    const s = summarizePatient({ storyGenerated: true, reviewers: [rev(true, [3])] });
+    expect(JSON.stringify(s)).not.toContain("Ana");
+  });
+});

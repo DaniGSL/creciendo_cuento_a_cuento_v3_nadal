@@ -335,6 +335,19 @@
     "purge_text": "يحذف جميع المرضى ومسؤوليهم نهائيًا. لا تُحذف القصص.",
     "purge_button": "حذف جميع المرضى…",
     "purge_confirm": "نعم، احذف المرضى ({count})",
-    "back": "العودة إلى مساحة المهنيين"
+    "back": "العودة إلى مساحة المهنيين",
+    "view_label": "العرض",
+    "cards_view": "بطاقات",
+    "table_view": "جدول",
+    "table_summary": "{total} مرضى · {generated} لديهم قصة مُنشأة · {reviewed} تمت مراجعتها",
+    "col_patient": "المريض",
+    "col_reviewed": "تمت مراجعة القصة",
+    "col_rating": "التقييم",
+    "table_open_card": "فتح بطاقة المريض",
+    "archived_badge": "مؤرشف",
+    "yes": "نعم",
+    "no": "لا",
+    "reviewed_count": "{done} من {total} مراجعات تمت",
+    "rating_avg": "المتوسط {avg} من 5 ({count} تقييمات)"
   }
 }
