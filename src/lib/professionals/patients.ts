@@ -14,6 +14,8 @@ export const BED_MAX = 12;
 export const NAME_MAX = 24;
 export const REVIEWER_MAX = 40;
 export const MAX_REVIEWERS = 6;
+/** Comentario de la valoración: breve a propósito (motivo, no informe). */
+export const RATING_COMMENT_MAX = 300;
 
 /** Quita espacios sobrantes y caracteres de control. */
 export function cleanText(input: string): string {
@@ -57,6 +59,23 @@ export const PatchPatientSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("link_story"), storyId: z.uuid() }),
   z.object({ action: z.literal("unlink_story"), storyId: z.uuid() }),
+  z
+    .object({
+      action: z.literal("rate_story"),
+      reviewerId: z.uuid(),
+      storyId: z.uuid(),
+      rating: z.number().int().min(1).max(5),
+      comment: z
+        .string()
+        .transform(cleanText)
+        .pipe(z.string().max(RATING_COMMENT_MAX))
+        .optional(),
+    })
+    // Menos de 5 estrellas: el motivo es obligatorio (con 5 se ignora).
+    .refine((v) => v.rating === 5 || (v.comment ?? "").length > 0, {
+      path: ["comment"],
+      message: "comment_required",
+    }),
 ]);
 
 export type PatchPatientInput = z.infer<typeof PatchPatientSchema>;

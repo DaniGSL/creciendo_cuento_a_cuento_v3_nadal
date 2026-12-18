@@ -125,6 +125,49 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         if (gErr) throw gErr;
         break;
       }
+      case "rate_story": {
+        // El responsable y el cuento tienen que ser de ESTE paciente
+        const [{ data: reviewer, error: rErr }, { data: link, error: lErr }] = await Promise.all([
+          supabase
+            .from("patient_reviewers")
+            .select("id")
+            .eq("id", input.reviewerId)
+            .eq("patient_id", id)
+            .maybeSingle(),
+          supabase
+            .from("patient_stories")
+            .select("story_id")
+            .eq("patient_id", id)
+            .eq("story_id", input.storyId)
+            .maybeSingle(),
+        ]);
+        if (rErr) throw rErr;
+        if (lErr) throw lErr;
+        if (!reviewer || !link) return notFound();
+
+        const now = new Date().toISOString();
+        const { error } = await supabase.from("professional_story_ratings").upsert(
+          {
+            story_id: input.storyId,
+            reviewer_id: input.reviewerId,
+            rating: input.rating,
+            comment_enc:
+              input.rating < 5 && input.comment ? encryptLabel(input.comment) : null,
+            updated_at: now,
+          },
+          { onConflict: "story_id,reviewer_id" }
+        );
+        if (error) throw error;
+
+        // Valorar implica haberlo revisado: se marca la casilla automáticamente
+        const { error: vErr } = await supabase
+          .from("patient_reviewers")
+          .update({ reviewed_at: now })
+          .eq("id", input.reviewerId)
+          .is("reviewed_at", null);
+        if (vErr) throw vErr;
+        break;
+      }
       case "unlink_story": {
         const { error } = await supabase
           .from("patient_stories")

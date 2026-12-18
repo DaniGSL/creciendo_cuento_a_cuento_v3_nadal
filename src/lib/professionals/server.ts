@@ -46,7 +46,13 @@ interface PatientRow {
   name_enc: string;
   story_generated: boolean;
   archived_at: string | null;
-  patient_reviewers: { id: string; name_enc: string; reviewed_at: string | null; created_at: string }[];
+  patient_reviewers: {
+    id: string;
+    name_enc: string;
+    reviewed_at: string | null;
+    created_at: string;
+    professional_story_ratings: { story_id: string; rating: number; comment_enc: string | null }[];
+  }[];
   patient_stories: { story_id: string; stories: { id: string; title: string; language: string } | null }[];
 }
 
@@ -58,7 +64,8 @@ export async function loadPatients(): Promise<Patient[]> {
     .from("patients")
     .select(
       "id, bed_enc, name_enc, story_generated, archived_at, " +
-        "patient_reviewers(id, name_enc, reviewed_at, created_at), " +
+        "patient_reviewers(id, name_enc, reviewed_at, created_at, " +
+        "professional_story_ratings(story_id, rating, comment_enc)), " +
         "patient_stories(story_id, stories(id, title, language))"
     );
   if (error) throw error;
@@ -75,6 +82,11 @@ export async function loadPatients(): Promise<Patient[]> {
         id: r.id,
         name: decryptLabel(r.name_enc) ?? UNREADABLE,
         reviewed: r.reviewed_at !== null,
+        ratings: (r.professional_story_ratings ?? []).map((pr) => ({
+          storyId: pr.story_id,
+          rating: pr.rating,
+          comment: pr.comment_enc ? (decryptLabel(pr.comment_enc) ?? UNREADABLE) : null,
+        })),
       })),
     stories: (row.patient_stories ?? [])
       .map((ps) => ps.stories)

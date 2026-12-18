@@ -1,9 +1,17 @@
 /** Tipos del área de profesionales (datos ya descifrados, solo en memoria). */
 
+/** Valoración de un cuento por un responsable (1–5; motivo si < 5). */
+export interface StoryRating {
+  storyId: string;
+  rating: number;
+  comment: string | null;
+}
+
 export interface PatientReviewer {
   id: string;
   name: string;
   reviewed: boolean;
+  ratings: StoryRating[];
 }
 
 export interface PatientStoryLink {

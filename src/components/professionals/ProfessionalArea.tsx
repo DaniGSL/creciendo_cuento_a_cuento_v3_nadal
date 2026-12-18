@@ -3,8 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { LinkableStory, Patient } from "@/types/patients";
-import { BED_MAX, MAX_REVIEWERS, NAME_MAX, REVIEWER_MAX } from "@/lib/professionals/patients";
+import type { LinkableStory, Patient, PatientStoryLink, StoryRating } from "@/types/patients";
+import {
+  BED_MAX,
+  MAX_REVIEWERS,
+  NAME_MAX,
+  RATING_COMMENT_MAX,
+  REVIEWER_MAX,
+} from "@/lib/professionals/patients";
 
 type Status = "locked" | "loading" | "ready" | "error";
 
@@ -160,6 +166,102 @@ function AddPatientForm({ onCreate }: { onCreate: (bed: string, name: string, re
   );
 }
 
+/* ─── Valoración de un cuento (1–5 estrellas) ─────────────────────────── */
+
+interface RatingProps {
+  reviewerName: string;
+  story: PatientStoryLink;
+  showTitle: boolean;
+  current: StoryRating | undefined;
+  busy: boolean;
+  onSave: (rating: number, comment: string) => Promise<boolean>;
+}
+
+function StoryRatingEditor({ reviewerName, story, showTitle, current, busy, onSave }: RatingProps) {
+  const t = useTranslations("professionals");
+  const [rating, setRating] = useState(current?.rating ?? 0);
+  const [hover, setHover] = useState(0);
+  const [comment, setComment] = useState(current?.comment ?? "");
+  const [saved, setSaved] = useState(false);
+
+  const needsComment = rating > 0 && rating < 5;
+  const commentOk = !needsComment || comment.trim().length > 0;
+  const changed =
+    rating !== (current?.rating ?? 0) ||
+    (needsComment && comment.trim() !== (current?.comment ?? "").trim());
+  const canSave = rating > 0 && commentOk && changed && !busy;
+  const shown = hover || rating;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canSave) return;
+    if (await onSave(rating, needsComment ? comment : "")) setSaved(true);
+  };
+
+  return (
+    <form onSubmit={submit} className="ms-6 rounded-xl bg-surface-low px-3 py-2 space-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="text-xs font-semibold text-text-secondary">
+          {t("rating_label", { name: `\u2068${reviewerName}\u2069` })}
+          {showTitle && (
+            <>
+              {" · "}
+              <bdi className="font-normal">{story.title}</bdi>
+            </>
+          )}
+        </span>
+        <div className="flex" role="radiogroup" aria-label={t("rating_label", { name: reviewerName })} onMouseLeave={() => setHover(0)}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={rating === n}
+              aria-label={t("rating_star", { count: n })}
+              title={t("rating_star", { count: n })}
+              disabled={busy}
+              onMouseEnter={() => setHover(n)}
+              onClick={() => { setRating(n); setSaved(false); }}
+              className="text-xl leading-none px-0.5 transition-transform hover:scale-110 disabled:opacity-50"
+              style={{ color: n <= shown ? "#E8A317" : "var(--color-text-secondary, #9CA3AF)", opacity: n <= shown ? 1 : 0.45 }}
+            >
+              {n <= shown ? "★" : "☆"}
+            </button>
+          ))}
+        </div>
+      </div>
+      {needsComment && (
+        <div className="space-y-1">
+          <textarea
+            value={comment}
+            onChange={(e) => { setComment(e.target.value); setSaved(false); }}
+            maxLength={RATING_COMMENT_MAX}
+            rows={2}
+            required
+            placeholder={t("rating_comment_placeholder")}
+            aria-label={t("rating_comment_placeholder")}
+            className={`${fieldClass} resize-y bg-surface-card`}
+          />
+          <p className="text-[11px] text-text-secondary flex justify-between gap-2">
+            <span>🔐 {commentOk ? t("rating_comment_hint") : t("rating_comment_required")}</span>
+            <span aria-hidden>{comment.length}/{RATING_COMMENT_MAX}</span>
+          </p>
+        </div>
+      )}
+      {(changed || saved) && (
+        <div className="flex items-center justify-end gap-2">
+          {saved && !changed && <span className="text-xs text-text-secondary">{t("rating_saved")}</span>}
+          {changed && (
+            <button type="submit" disabled={!canSave} className={`${primaryBtn} !py-1.5 !text-xs`} style={{ background: "var(--color-primary-dark)" }}>
+              {t("rating_save")}
+            </button>
+          )}
+        </div>
+      )}
+    </form>
+  );
+}
+
 /* ─── Tarjeta de paciente ─────────────────────────────────────────────── */
 
 interface CardProps {
@@ -251,14 +353,38 @@ function PatientCard({ patient, linkable, busy, patch, remove }: CardProps) {
           {t("check_generated")}
         </label>
         {patient.reviewers.map((r) => (
-          <div key={r.id} className="flex items-center gap-2 text-sm text-text-primary">
-            <label className="flex items-center gap-2 flex-1">
-              <input type="checkbox" className="w-4 h-4 accent-[var(--color-primary)]" checked={r.reviewed} disabled={busy} onChange={(e) => p({ action: "set_reviewed", reviewerId: r.id, value: e.target.checked })} />
-              {t("check_reviewed_by", { name: `\u2068${r.name}\u2069` })}
-            </label>
-            <button type="button" className="text-xs text-text-secondary hover:text-[var(--color-danger)]" disabled={busy} onClick={() => p({ action: "remove_reviewer", reviewerId: r.id })} aria-label={t("remove_reviewer", { name: r.name })} title={t("remove_reviewer", { name: r.name })}>
-              ✕
-            </button>
+          <div key={r.id} className="space-y-1.5">
+            <div className="flex items-center gap-2 text-sm text-text-primary">
+              <label className="flex items-center gap-2 flex-1">
+                <input type="checkbox" className="w-4 h-4 accent-[var(--color-primary)]" checked={r.reviewed} disabled={busy} onChange={(e) => p({ action: "set_reviewed", reviewerId: r.id, value: e.target.checked })} />
+                {t("check_reviewed_by", { name: `\u2068${r.name}\u2069` })}
+              </label>
+              <button type="button" className="text-xs text-text-secondary hover:text-[var(--color-danger)]" disabled={busy} onClick={() => p({ action: "remove_reviewer", reviewerId: r.id })} aria-label={t("remove_reviewer", { name: r.name })} title={t("remove_reviewer", { name: r.name })}>
+                ✕
+              </button>
+            </div>
+            {/* Valoración: aparece al marcar "revisado" (o si ya hay alguna) */}
+            {(r.reviewed || r.ratings.length > 0) &&
+              (patient.stories.length === 0 ? (
+                <p className="ms-6 text-xs text-text-secondary">{t("rating_no_story")}</p>
+              ) : (
+                patient.stories.map((s) => {
+                  const current = r.ratings.find((x) => x.storyId === s.id);
+                  return (
+                    <StoryRatingEditor
+                      key={s.id}
+                      reviewerName={r.name}
+                      story={s}
+                      showTitle={patient.stories.length > 1}
+                      current={current}
+                      busy={busy}
+                      onSave={(rating, comment) =>
+                        p({ action: "rate_story", reviewerId: r.id, storyId: s.id, rating, comment })
+                      }
+                    />
+                  );
+                })
+              ))}
           </div>
         ))}
         {patient.reviewers.length === 0 && <p className="text-xs text-text-secondary">{t("no_reviewers")}</p>}
