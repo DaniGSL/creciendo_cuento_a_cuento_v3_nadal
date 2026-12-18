@@ -255,96 +255,94 @@ export default function TioDeNadal({
                 </g>
 
                 <g key={hitKey} className={`tio-body${hitKey > 0 ? " is-hit" : ""}`}>
-                  {/* Vista frontal-lateral: la parte trasera descansa en el suelo
-                      bajo la manta y la delantera se alza sobre dos patitas. */}
+                  {/* Vista frontal-lateral, estilo dibujo infantil con contorno marcado:
+                      la cara mira hacia delante, el tronco se aleja hacia atrás
+                      bajo la manta y la parte delantera se apoya en dos patitas. */}
+
+                  {/* Tronco (lateral con vetas) */}
+                  <path d="M212 66 L100 80 Q82 124 100 174 L216 166 Z" fill="#B5652B" stroke="#4A1E08" strokeWidth={3} strokeLinejoin="round" />
+                  <g stroke="#7A3A12" strokeWidth={2.6} strokeLinecap="round" fill="none">
+                    <path d="M182 82 Q164 86 154 82 Q142 78 128 86" />
+                    <path d="M180 104 Q164 100 154 106 Q144 114 128 108" />
+                    <path d="M150 92 q-6 6 -2 12" />
+                    <path d="M182 128 Q166 124 158 132 Q150 140 132 134" />
+                    <path d="M184 154 Q168 150 158 158 Q148 164 132 160" />
+                    <path d="M164 142 q-6 4 -4 10" />
+                  </g>
 
                   {/* Patitas delanteras */}
                   <g strokeLinecap="round">
-                    <path d="M198 150 L186 191" stroke="#4A2C14" strokeWidth={10} />
-                    <path d="M198 150 L186 191" stroke="#8A5A2E" strokeWidth={4} transform="translate(-1.5 -1)" />
-                    <path d="M236 148 L248 190" stroke="#4A2C14" strokeWidth={10} />
-                    <path d="M236 148 L248 190" stroke="#8A5A2E" strokeWidth={4} transform="translate(-1.5 -1)" />
+                    <path d="M200 152 L186 191" stroke="#4A1E08" strokeWidth={12} />
+                    <path d="M200 152 L186 191" stroke="#B5652B" strokeWidth={6.5} />
+                    <path d="M232 152 L248 191" stroke="#4A1E08" strokeWidth={12} />
+                    <path d="M232 152 L248 191" stroke="#B5652B" strokeWidth={6.5} />
                   </g>
+                  <ellipse cx={248.5} cy={191} rx={4.5} ry={3.2} fill="#F2C08A" stroke="#4A1E08" strokeWidth={1.6} />
 
-                  {/* Tronco en escorzo (de la parte trasera a la cara) */}
+                  {/* Manta: cae sobre la parte trasera hasta el suelo */}
                   <path
-                    d="M92 118 Q150 80 206 50 L232 158 Q166 172 104 184 Q70 182 70 152 Q70 126 92 118 Z"
-                    fill="url(#tio-bark)"
+                    d="M140 82 Q138 66 120 64 Q100 62 86 76 Q66 98 56 142 Q48 172 22 188 Q76 197 132 192 Q122 180 128 166 Q134 150 130 136 Q140 112 140 82 Z"
+                    fill="#E3122E"
+                    stroke="#4A1E08"
+                    strokeWidth={3}
+                    strokeLinejoin="round"
                   />
-                  <g stroke="#4A2C14" strokeWidth={2} strokeLinecap="round" fill="none" opacity={0.5}>
-                    <path d="M150 92 q16 -9 30 -18" />
-                    <path d="M164 150 q18 -4 34 -8" />
-                    <path d="M170 116 q10 -4 20 -9" />
-                    <path d="M156 128 q8 -2 14 -5" />
-                  </g>
-                  <ellipse cx={186} cy={134} rx={5} ry={3.4} fill="#5E3A1C" transform="rotate(-20 186 134)" />
+                  <path d="M122 76 Q102 78 90 96 Q76 120 70 154" stroke="#FF5468" strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.7} />
+                  <path d="M124 104 Q116 144 106 188" stroke="#A50E22" strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.8} />
 
-                  {/* Manta sobre la parte trasera, cayendo hasta el suelo */}
-                  <path
-                    d="M58 186 Q52 152 68 128 Q98 102 138 84 Q156 76 170 74 Q180 118 178 170 Q162 178 150 174 Q136 184 120 180 Q100 190 84 184 Q72 192 58 186 Z"
-                    fill="url(#tio-blanket)"
-                  />
-                  <g stroke="#FCC900" strokeWidth={2.6} fill="none" opacity={0.95}>
-                    <path d="M60 168 Q110 156 177 150" />
-                    <path d="M106 96 Q112 140 104 186" />
-                    <path d="M146 80 Q156 128 150 174" />
-                  </g>
-                  <g stroke="#FFFFFF" strokeWidth={1.2} fill="none" opacity={0.7}>
-                    <path d="M62 160 Q110 148 177 142" />
-                    <path d="M112 93 Q118 140 112 182" />
-                    <path d="M152 78 Q162 128 157 172" />
-                  </g>
-                  {/* Pliegues */}
-                  <g stroke="#7A1020" strokeWidth={1.6} fill="none" opacity={0.45} strokeLinecap="round">
-                    <path d="M84 150 q4 16 0 32" />
-                    <path d="M132 120 q6 24 2 56" />
-                  </g>
+                  <g transform="translate(220 114) scale(0.84) translate(-206 -112)">
+                  {/* Cara: corte del tronco */}
+                  <ellipse cx={204} cy={110} rx={50} ry={54} fill="#B5652B" stroke="#4A1E08" strokeWidth={3} />
+                  <ellipse cx={206} cy={112} rx={42} ry={46} fill="#F5BE86" stroke="#4A1E08" strokeWidth={2.2} />
+                  <ellipse cx={208} cy={116} rx={30} ry={33} fill="none" stroke="#E2A56C" strokeWidth={1.6} opacity={0.8} />
+                  {/* Corteza gruesa por encima de la cara */}
+                  <path d="M156 100 Q160 60 204 56 Q250 56 254 100 Q248 70 206 68 Q166 70 156 100 Z" fill="#7A3A12" stroke="#4A1E08" strokeWidth={2.6} strokeLinejoin="round" />
 
-                  {/* Cara: extremo cortado del tronco, girado hacia quien mira */}
-                  <ellipse cx={218} cy={104} rx={50} ry={56} fill="#5E3A1C" transform="rotate(-6 218 104)" />
-                  <ellipse cx={220} cy={104} rx={44} ry={50} fill="url(#tio-face)" transform="rotate(-6 220 104)" />
-                  <g fill="none" stroke="#C99459" strokeWidth={1.1} opacity={0.45}>
-                    <ellipse cx={222} cy={106} rx={30} ry={35} transform="rotate(-6 222 106)" />
-                    <ellipse cx={224} cy={108} rx={16} ry={19} transform="rotate(-6 224 108)" />
-                  </g>
-                  {/* Cejas */}
-                  <g stroke="#3A2410" strokeWidth={2.4} strokeLinecap="round" fill="none">
-                    <path d="M194 80 q7 -6 15 -2" />
-                    <path d="M228 77 q8 -5 15 1" />
-                  </g>
                   <g className="tio-eyes-open">
-                    <ellipse cx={202} cy={93} rx={5.6} ry={7.4} fill="#1E140A" />
-                    <ellipse cx={235} cy={91} rx={5.6} ry={7.4} fill="#1E140A" />
-                    <circle cx={204} cy={90} r={2} fill="#fff" />
-                    <circle cx={237} cy={88} r={2} fill="#fff" />
+                    <ellipse cx={190} cy={106} rx={9.5} ry={11} fill="#FFFFFF" stroke="#4A1E08" strokeWidth={2.4} />
+                    <ellipse cx={222} cy={104} rx={9.5} ry={11} fill="#FFFFFF" stroke="#4A1E08" strokeWidth={2.4} />
+                    <ellipse cx={191} cy={108} rx={5.4} ry={6.4} fill="#3A1A08" />
+                    <ellipse cx={223} cy={106} rx={5.4} ry={6.4} fill="#3A1A08" />
+                    <circle cx={193} cy={105} r={1.9} fill="#FFFFFF" />
+                    <circle cx={225} cy={103} r={1.9} fill="#FFFFFF" />
                   </g>
-                  <g className="tio-eyes-happy" stroke="#1E140A" strokeWidth={3} strokeLinecap="round" fill="none">
-                    <path d="M196 95 q6 -8 12 0" />
-                    <path d="M229 93 q6 -8 12 0" />
+                  <g className="tio-eyes-happy" stroke="#4A1E08" strokeWidth={3.2} strokeLinecap="round" fill="none">
+                    <path d="M181 108 q9 -11 18 0" />
+                    <path d="M213 106 q9 -11 18 0" />
                   </g>
                   {/* Mofletes */}
-                  <ellipse cx={194} cy={113} rx={7} ry={5} fill="#F28C9B" opacity={0.7} />
-                  <ellipse cx={245} cy={110} rx={7} ry={5} fill="#F28C9B" opacity={0.7} />
-                  {/* Boca sonriente */}
-                  <path d="M199 120 Q220 146 243 117 Q221 130 199 120 Z" fill="#6E1B12" />
-                  <path d="M211 131 Q220 137 230 129 Q222 128 211 131 Z" fill="#E86A7A" />
-                  {/* Nariz de rama que sobresale */}
-                  <g>
-                    <path d="M214 105 Q218 98 228 100 L236 104 Q238 110 232 112 L222 113 Q214 112 214 105 Z" fill="#8A5A2E" />
-                    <ellipse cx={234.5} cy={107.5} rx={3.6} ry={4.4} fill="#E3B97E" transform="rotate(-10 234.5 107.5)" />
-                    <ellipse cx={234.5} cy={107.5} rx={1.6} ry={2} fill="#C99459" transform="rotate(-10 234.5 107.5)" />
-                  </g>
+                  <ellipse cx={177} cy={126} rx={8.5} ry={7} fill="#F07F7A" opacity={0.85} />
+                  <ellipse cx={238} cy={123} rx={8.5} ry={7} fill="#F07F7A" opacity={0.85} />
+                  {/* Nariz roja */}
+                  <circle cx={207} cy={122} r={9} fill="#E3122E" stroke="#4A1E08" strokeWidth={2.4} />
+                  <circle cx={204} cy={119} r={2.6} fill="#FF8A95" />
+                  {/* Sonrisa */}
+                  <path d="M192 136 Q207 148 223 134" stroke="#4A1E08" strokeWidth={3} strokeLinecap="round" fill="none" />
 
-                  {/* Barretina: banda, copa y punta caída hacia atrás */}
-                  <path d="M180 64 C178 36 206 18 232 22 C254 26 264 42 262 58 Q222 46 180 64 Z" fill="url(#tio-cap)" />
-                  <path d="M226 24 C198 10 160 22 146 54 Q147 63 155 60 C166 42 188 36 212 40 Z" fill="url(#tio-cap)" />
-                  <path d="M150 52 Q146 60 152 64 Q158 62 156 56 Z" fill="#7A1020" />
-                  <path d="M176 62 Q220 44 264 56 L264 66 Q220 54 178 72 Z" fill="#7A1020" />
+                  {/* Gorro rojo con la punta caída hacia atrás */}
+                  <g transform="translate(0 -9)">
+                  <path
+                    d="M206 34 Q176 20 152 38 Q140 48 146 58 Q152 64 158 58 Q166 46 190 46 Z"
+                    fill="#E3122E"
+                    stroke="#4A1E08"
+                    strokeWidth={3}
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M164 74 Q164 38 202 28 Q236 24 248 52 Q252 64 248 74 Q206 54 164 74 Z"
+                    fill="#E3122E"
+                    stroke="#4A1E08"
+                    strokeWidth={3}
+                    strokeLinejoin="round"
+                  />
+                  <path d="M178 46 Q196 36 222 38" stroke="#FF5468" strokeWidth={3.4} strokeLinecap="round" fill="none" opacity={0.75} />
+                  </g>
+                  </g>
 
                   {/* Zona sensible a los golpes */}
                   <path
                     className="tio-hitbox"
-                    d="M52 190 L60 120 L140 70 L180 14 L268 30 L274 110 L256 196 L170 196 Z"
+                    d="M26 192 L60 120 L140 56 L190 20 L262 40 L262 120 L250 196 L160 196 Z"
                     fill="transparent"
                   />
                 </g>
