@@ -88,3 +88,40 @@ export function sortPatients<T extends Pick<Patient, "bed" | "name">>(list: T[])
     (a, b) => collator.compare(a.bed, b.bed) || collator.compare(a.name, b.name)
   );
 }
+
+/**
+ * Fila de la vista de tabla: resume el seguimiento de un paciente SIN decir
+ * quién lo ha hecho (ni responsables ni autor del cuento), para que todos
+ * los pacientes se vean igual.
+ */
+export interface PatientSummary {
+  reviewersTotal: number;
+  reviewersDone: number;
+  /** Todos los responsables han marcado "revisado" (y hay al menos uno). */
+  reviewed: boolean;
+  /** Media de todas las valoraciones (1 decimal) o null si no hay ninguna. */
+  ratingAvg: number | null;
+  ratingCount: number;
+  /** Cuento generado y revisado por todos. */
+  done: boolean;
+}
+
+export function summarizePatient(
+  patient: Pick<Patient, "storyGenerated" | "reviewers">
+): PatientSummary {
+  const reviewersTotal = patient.reviewers.length;
+  const reviewersDone = patient.reviewers.filter((r) => r.reviewed).length;
+  const ratings = patient.reviewers.flatMap((r) => r.ratings.map((x) => x.rating));
+  const ratingAvg = ratings.length
+    ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10
+    : null;
+  const reviewed = reviewersTotal > 0 && reviewersDone === reviewersTotal;
+  return {
+    reviewersTotal,
+    reviewersDone,
+    reviewed,
+    ratingAvg,
+    ratingCount: ratings.length,
+    done: patient.storyGenerated && reviewed,
+  };
+}

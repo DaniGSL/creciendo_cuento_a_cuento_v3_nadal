@@ -335,6 +335,19 @@
     "purge_text": "Supprime définitivement tous les patients et leurs responsables. Les contes ne sont pas supprimés.",
     "purge_button": "Supprimer tous les patients…",
     "purge_confirm": "Oui, supprimer les {count} patients",
-    "back": "Retour à l'espace professionnels"
+    "back": "Retour à l'espace professionnels",
+    "view_label": "Affichage",
+    "cards_view": "Fiches",
+    "table_view": "Tableau",
+    "table_summary": "{total} patients · {generated} avec conte généré · {reviewed} relus",
+    "col_patient": "Patient",
+    "col_reviewed": "Conte relu",
+    "col_rating": "Évaluation",
+    "table_open_card": "Ouvrir la fiche du patient",
+    "archived_badge": "archivé",
+    "yes": "Oui",
+    "no": "Non",
+    "reviewed_count": "{done} relectures sur {total}",
+    "rating_avg": "Moyenne {avg} sur 5 ({count} évaluations)"
   }
 }

@@ -335,6 +335,19 @@
     "purge_text": "Borra todos los pacientes y sus responsables de forma definitiva. Los cuentos no se borran.",
     "purge_button": "Borrar todos los pacientes…",
     "purge_confirm": "Sí, borrar los {count} pacientes",
-    "back": "Volver al área profesionales"
+    "back": "Volver al área profesionales",
+    "view_label": "Vista",
+    "cards_view": "Fichas",
+    "table_view": "Tabla",
+    "table_summary": "{total} pacientes · {generated} con cuento generado · {reviewed} revisados",
+    "col_patient": "Paciente",
+    "col_reviewed": "Cuento revisado",
+    "col_rating": "Valoración",
+    "table_open_card": "Abrir la ficha del paciente",
+    "archived_badge": "archivado",
+    "yes": "Sí",
+    "no": "No",
+    "reviewed_count": "{done} de {total} revisiones hechas",
+    "rating_avg": "Media {avg} de 5 ({count} valoraciones)"
   }
 }

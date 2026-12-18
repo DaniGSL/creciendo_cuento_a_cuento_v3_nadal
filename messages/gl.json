@@ -335,6 +335,19 @@
     "purge_text": "Borra todos os pacientes e os seus responsables de forma definitiva. Os contos non se borran.",
     "purge_button": "Borrar todos os pacientes…",
     "purge_confirm": "Si, borrar os {count} pacientes",
-    "back": "Volver á área profesionais"
+    "back": "Volver á área profesionais",
+    "view_label": "Vista",
+    "cards_view": "Fichas",
+    "table_view": "Táboa",
+    "table_summary": "{total} pacientes · {generated} con conto xerado · {reviewed} revisados",
+    "col_patient": "Paciente",
+    "col_reviewed": "Conto revisado",
+    "col_rating": "Valoración",
+    "table_open_card": "Abrir a ficha do paciente",
+    "archived_badge": "arquivado",
+    "yes": "Si",
+    "no": "Non",
+    "reviewed_count": "{done} de {total} revisións feitas",
+    "rating_avg": "Media {avg} de 5 ({count} valoracións)"
   }
 }

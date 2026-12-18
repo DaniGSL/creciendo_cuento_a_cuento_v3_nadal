@@ -335,6 +335,19 @@
     "purge_text": "Esborra tots els pacients i els seus responsables de manera definitiva. Els contes no s'esborren.",
     "purge_button": "Esborrar tots els pacients…",
     "purge_confirm": "Sí, esborrar els {count} pacients",
-    "back": "Tornar a l'àrea professionals"
+    "back": "Tornar a l'àrea professionals",
+    "view_label": "Vista",
+    "cards_view": "Fitxes",
+    "table_view": "Taula",
+    "table_summary": "{total} pacients · {generated} amb conte generat · {reviewed} revisats",
+    "col_patient": "Pacient",
+    "col_reviewed": "Conte revisat",
+    "col_rating": "Valoració",
+    "table_open_card": "Obrir la fitxa del pacient",
+    "archived_badge": "arxivat",
+    "yes": "Sí",
+    "no": "No",
+    "reviewed_count": "{done} de {total} revisions fetes",
+    "rating_avg": "Mitjana {avg} de 5 ({count} valoracions)"
   }
 }
