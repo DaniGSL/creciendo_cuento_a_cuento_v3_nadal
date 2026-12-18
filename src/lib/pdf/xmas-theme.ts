@@ -44,6 +44,21 @@ export const BAND_HEIGHT_PT = 48;
  */
 export const COVER_IMAGE_BOX = { width: 470, height: 353 } as const;
 
+/**
+ * Logo del hospital en la portada: a la derecha del pie, alineado con el
+ * margen del texto y justo encima de la cenefa inferior (puntos PDF).
+ */
+export const COVER_LOGO_BOX = (() => {
+  const width = 118;
+  const height = (width * 156) / 588;
+  return {
+    width,
+    height,
+    x: PAGE.width - PAGE.marginX - width,
+    y: PAGE.height - BAND_HEIGHT_PT - 14 - height,
+  };
+})();
+
 /** Encaja (w,h) dentro de la caja manteniendo la proporción. */
 export function fitInBox(w: number, h: number, boxW: number, boxH: number): { width: number; height: number } {
   if (!(w > 0 && h > 0)) return { width: boxW, height: boxH };
@@ -282,7 +297,28 @@ export const CLOSING_TEMPLATES: Record<StoryLanguage, [string, string]> = {
   ruso: ["Сказка создана с помощью {brand}", "Платформа генеративного ИИ, лауреат премии {award} в категории {category}"],
 };
 
-export type ClosingRun = { text: string; kind: "plain" | "brand" | "award" | "category" };
+/** Nombre propio del hospital: no se traduce. */
+export const HOSPITAL = "Hospital Vall d'Hebron";
+
+/**
+ * Línea final bajo la referencia al premio: "Una iniciativa del Hospital
+ * Vall d'Hebron. Barcelona", traducida. {hospital} se sustituye por HOSPITAL.
+ */
+export const INITIATIVE_TEMPLATES: Record<StoryLanguage, string> = {
+  español: "Una iniciativa del {hospital}. Barcelona",
+  catalán: "Una iniciativa de l'{hospital}. Barcelona",
+  gallego: "Unha iniciativa do {hospital}. Barcelona",
+  inglés: "An initiative of {hospital}. Barcelona",
+  francés: "Une initiative de l'{hospital}. Barcelone",
+  portugués: "Uma iniciativa do {hospital}. Barcelona",
+  holandés: "Een initiatief van het {hospital}. Barcelona",
+  alemán: "Eine Initiative des {hospital}. Barcelona",
+  árabe: "مبادرة من {hospital}، برشلونة",
+  urdu: "{hospital}، بارسلونا کا ایک اقدام",
+  ruso: "Инициатива {hospital}. Барселона",
+};
+
+export type ClosingRun = { text: string; kind: "plain" | "brand" | "award" | "category" | "hospital" };
 
 /**
  * Devuelve las líneas del pie final, troceadas en fragmentos con estilo.
@@ -317,7 +353,17 @@ export function closingLines(language: string): ClosingRun[][] {
       lines.push(current);
     }
   }
+  lines.push(initiativeLine(language));
   return lines;
+}
+
+/** Última línea del pie: la iniciativa del hospital, en su propia línea. */
+export function initiativeLine(language: string): ClosingRun[] {
+  const tpl = INITIATIVE_TEMPLATES[language as StoryLanguage] ?? INITIATIVE_TEMPLATES["español"];
+  return tpl
+    .split(/(\{hospital\})/)
+    .filter(Boolean)
+    .map((part): ClosingRun => (part === "{hospital}" ? { text: HOSPITAL, kind: "hospital" } : { text: part, kind: "plain" }));
 }
 
 /** Divide el contenido en párrafos (dos saltos de línea o más). */

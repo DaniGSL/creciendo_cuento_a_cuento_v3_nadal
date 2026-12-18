@@ -12,8 +12,10 @@
 
 import type { Story } from "@/types/database";
 import type { CoverImage } from "@/lib/pdf/cover-image";
+import { HOSPITAL_LOGO } from "@/lib/pdf/hospital-logo";
 import {
   BAND_HEIGHT_PT,
+  COVER_LOGO_BOX,
   BAND_VIEW,
   COVER_IMAGE_BOX,
   PAGE,
@@ -91,7 +93,8 @@ function sparkleImg(sparklePng: string, widthPx: number, marginCss: string): str
 }
 
 function closingHtml(lang: string, sparklePng: string): string {
-  const lines = closingLines(lang)
+  const all = closingLines(lang);
+  const lines = all
     .map((runs, i) => {
       const inner = runs
         .map((r) => {
@@ -103,7 +106,8 @@ function closingHtml(lang: string, sparklePng: string): string {
         })
         .join("");
       const nowrap = runs.length === 1 && runs[0].kind === "category" ? "white-space:nowrap;" : "";
-      return `<p style="${nowrap}margin:${i === 0 ? 0 : 4}px 0 0;font-size:${i === 0 ? 14 : 12}px;line-height:1.6;color:${XMAS_COLORS.muted};text-align:center;">${inner}</p>`;
+      const top = i === 0 ? 0 : i === all.length - 1 ? 10 : 4;
+      return `<p style="${nowrap}margin:${top}px 0 0;font-size:${i === 0 ? 14 : 12}px;line-height:1.6;color:${XMAS_COLORS.muted};text-align:center;">${inner}</p>`;
     })
     .join("");
   return sparkleImg(sparklePng, 80, "0 0 12px 0") + lines;
@@ -312,6 +316,19 @@ async function _buildRtlPdf(story: Story, coverImage?: CoverImage | null) {
       pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, pageWmm, pageHmm);
       pdf.addImage(bandPng, "PNG", 0, 0, pageWmm, bandHmm, "xmas-band");
       pdf.addImage(bandPng, "PNG", 0, pageHmm - bandHmm, pageWmm, bandHmm, "xmas-band");
+      if (i === 0) {
+        // Logo del hospital en la portada: abajo a la derecha, encima de la
+        // cenefa (misma posición que en LTR; no se refleja en RTL)
+        pdf.addImage(
+          HOSPITAL_LOGO.dataUrl,
+          "PNG",
+          COVER_LOGO_BOX.x * MM_PER_PT,
+          COVER_LOGO_BOX.y * MM_PER_PT,
+          COVER_LOGO_BOX.width * MM_PER_PT,
+          COVER_LOGO_BOX.height * MM_PER_PT,
+          "hospital-logo"
+        );
+      }
     }
 
     pdf.setProperties({ title: story.title, creator: "Creciendo Cuento a Cuento" });

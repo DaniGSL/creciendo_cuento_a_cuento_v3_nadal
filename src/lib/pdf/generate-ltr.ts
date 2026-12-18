@@ -15,9 +15,11 @@
 
 import type { Story } from "@/types/database";
 import type { CoverImage } from "@/lib/pdf/cover-image";
+import { HOSPITAL_LOGO } from "@/lib/pdf/hospital-logo";
 import {
   BAND_HEIGHT_PT,
   COVER_IMAGE_BOX,
+  COVER_LOGO_BOX,
   PAGE,
   XMAS_COLORS,
   bandSvg,
@@ -40,19 +42,21 @@ const BODY_FONT_PT = 13.5;
 type Node = any;
 
 function buildClosing(language: string): Node {
-  const lines = closingLines(language).map((runs, i) => ({
+  const all = closingLines(language);
+  const lines = all.map((runs, i) => ({
     // la categoría del premio va en una línea propia y nunca se parte
     noWrap: runs.length === 1 && runs[0].kind === "category",
     text: runs.map((r) => ({
       text: r.text,
-      bold: r.kind === "brand" || r.kind === "award",
+      bold: r.kind === "brand" || r.kind === "award" || r.kind === "hospital",
       italics: r.kind === "category",
       color: r.kind === "plain" ? XMAS_COLORS.muted : XMAS_COLORS.navy,
     })),
     fontSize: i === 0 ? 10.5 : 9,
     lineHeight: 1.3,
     alignment: "center",
-    margin: [10, i === 0 ? 0 : 3, 10, 0],
+    // la línea del hospital va un poco separada del bloque del premio
+    margin: [10, i === 0 ? 0 : i === all.length - 1 ? 8 : 3, 10, 0],
   }));
 
   return {
@@ -83,6 +87,8 @@ export function buildLtrDocDefinition(story: Story, coverImage?: CoverImage | nu
     text: para,
     fontSize: BODY_FONT_PT,
     lineHeight: 1.3,
+    // texto justificado (pdfmake deja la última línea de cada párrafo a la izquierda)
+    alignment: "justify",
     color: XMAS_COLORS.text,
     margin: [0, 0, 0, 11],
   }));
@@ -107,10 +113,21 @@ export function buildLtrDocDefinition(story: Story, coverImage?: CoverImage | nu
     pageMargins: [PAGE.marginX, PAGE.marginTop, PAGE.marginX, PAGE.marginBottom],
     info: { title: story.title, creator: "Creciendo Cuento a Cuento" },
 
-    // Cenefa arriba y abajo en todas las páginas
-    background: () => [
+    // Cenefa arriba y abajo en todas las páginas; en la portada, además,
+    // el logo del hospital a la derecha del pie, encima de la cenefa
+    background: (currentPage: number) => [
       { svg: band, width: PAGE.width, absolutePosition: { x: 0, y: 0 } },
       { svg: band, width: PAGE.width, absolutePosition: { x: 0, y: PAGE.height - BAND_HEIGHT_PT } },
+      ...(currentPage === 1
+        ? [
+            {
+              image: HOSPITAL_LOGO.dataUrl,
+              width: COVER_LOGO_BOX.width,
+              height: COVER_LOGO_BOX.height,
+              absolutePosition: { x: COVER_LOGO_BOX.x, y: COVER_LOGO_BOX.y },
+            },
+          ]
+        : []),
     ],
 
     // Número de página (la portada no lleva)
