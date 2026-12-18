@@ -185,7 +185,11 @@
     "instructions_placeholder": "Explica'ns idees per a la trama: una aventura concreta, un valor a treballar, alguna cosa que us hagi passat avui…",
     "status_reviewing": "Revisant que tot sigui apropiat…",
     "status_retrying": "Ajustant el conte…",
-    "status_finalizing": "Fent els últims retocs…"
+    "status_finalizing": "Fent els últims retocs…",
+    "tio_label": "Tió de Nadal: fes-li un copet",
+    "tio_hint_pointer": "Dona copets suaus al Tió amb el bastó: t'està preparant el conte de regal!",
+    "tio_hint_touch": "Dona copets suaus al Tió amb el dit: t'està preparant el conte de regal!",
+    "tio_done": "El teu conte ja és aquí! 🎁"
   },
   "story": {
     "back": "Tornar als meus contes",

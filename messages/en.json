@@ -185,7 +185,11 @@
     "instructions_placeholder": "Share ideas for the plot: a specific adventure, a value to explore, something that happened today…",
     "status_reviewing": "Checking everything is child-friendly…",
     "status_retrying": "Adjusting the story…",
-    "status_finalizing": "Adding the final touches…"
+    "status_finalizing": "Adding the final touches…",
+    "tio_label": "Tió de Nadal: give it a tap",
+    "tio_hint_pointer": "Give the Tió gentle taps with the stick: it's getting your story ready as a gift!",
+    "tio_hint_touch": "Give the Tió gentle taps with your finger: it's getting your story ready as a gift!",
+    "tio_done": "Your story is here! 🎁"
   },
   "story": {
     "back": "Back to my stories",
