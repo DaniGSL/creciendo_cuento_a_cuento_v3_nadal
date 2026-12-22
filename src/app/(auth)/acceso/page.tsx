@@ -3,15 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import BedWordForm from "@/components/access/BedWordForm";
 import LanguagePicker from "@/components/access/LanguagePicker";
 import NewCode from "@/components/access/NewCode";
 import PrimaryButton from "@/components/access/PrimaryButton";
-import RegisterForm from "@/components/access/RegisterForm";
 import GoldSeal from "@/components/xmas/GoldSeal";
 import { requestPageTurn } from "@/components/xmas/PageTurnReveal";
 import type { UiLang } from "@/lib/languages";
 
-type View = "login" | "register" | "new-code";
+type View = "login" | "register" | "recover" | "new-code" | "recovered-code";
 type LoginError = { key: "err_code" | "err_locked" | "err_server"; minutes: number };
 
 export default function AccesoPage() {
@@ -88,18 +88,26 @@ export default function AccesoPage() {
           className="bg-surface-card rounded-3xl p-6 sm:p-8"
           style={{ boxShadow: "0 20px 50px rgba(5, 20, 90, 0.35)" }}
         >
-          {view === "register" && (
-            <RegisterForm
-              onRegistered={(newCode) => {
+          {(view === "register" || view === "recover") && (
+            <BedWordForm
+              key={view}
+              mode={view}
+              onCode={(newCode) => {
                 setCode(newCode);
-                setView("new-code");
+                setView(view === "register" ? "new-code" : "recovered-code");
               }}
               onBack={() => setView("login")}
             />
           )}
 
-          {view === "new-code" && (
-            <NewCode code={code} loading={loading} error={errorText} onEnter={login} />
+          {(view === "new-code" || view === "recovered-code") && (
+            <NewCode
+              code={code}
+              recovered={view === "recovered-code"}
+              loading={loading}
+              error={errorText}
+              onEnter={login}
+            />
           )}
 
           {view === "login" && (
@@ -151,8 +159,18 @@ export default function AccesoPage() {
                   {t("btn")}
                 </PrimaryButton>
               </form>
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setView("recover");
+                }}
+                className="mt-3 w-full py-2 text-sm font-semibold text-primary-dark hover:underline"
+              >
+                {t("rec_link")}
+              </button>
 
-              <div className="mt-6 border-t border-chip pt-5 text-center">
+              <div className="mt-3 border-t border-chip pt-5 text-center">
                 <p className="mb-3 text-sm text-text-secondary">{t("no_code")}</p>
                 <button
                   type="button"

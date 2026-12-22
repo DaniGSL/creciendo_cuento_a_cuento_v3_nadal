@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import PrimaryButton from "./PrimaryButton";
 
 type Field = "bed" | "word";
-type RegisterError = Field | "locked" | "server";
+type Mode = "register" | "recover";
+type FormError = Field | "locked" | "not_found" | "server";
 
 const EMPTY: Record<Field, string> = { bed: "", word: "" };
 const MAX_LENGTH: Record<Field, number> = { bed: 12, word: 20 };
@@ -13,17 +14,23 @@ const MAX_LENGTH: Record<Field, number> = { bed: 12, word: 20 };
 const isField = (value: unknown): value is Field =>
   value === "bed" || value === "word";
 
-/** Autorregistro: cama y palabra de recuperación, sin nombres. */
-export default function RegisterForm({
-  onRegistered,
+/**
+ * Formulario de cama y palabra de recuperación, sin nombres. Sirve para crear
+ * un código (register) y para volver a conseguirlo si se olvida (recover).
+ */
+export default function BedWordForm({
+  mode,
+  onCode,
   onBack,
 }: {
-  onRegistered: (code: string) => void;
+  mode: Mode;
+  onCode: (code: string) => void;
   onBack: () => void;
 }) {
   const t = useTranslations("access");
+  const prefix = mode === "register" ? "reg" : "rec";
   const [values, setValues] = useState(EMPTY);
-  const [error, setError] = useState<RegisterError | null>(null);
+  const [error, setError] = useState<FormError | null>(null);
   const [minutes, setMinutes] = useState(0);
   const [loading, setLoading] = useState(false);
 
@@ -32,19 +39,21 @@ export default function RegisterForm({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/auth/register", {
+      const res = await fetch(`/api/auth/${mode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
       const data = await res.json();
       if (res.ok) {
-        onRegistered(data.code);
+        onCode(data.code);
         return;
       }
       if (res.status === 429) {
         setMinutes(data.minutes);
         setError("locked");
+      } else if (res.status === 404) {
+        setError("not_found");
       } else {
         setError(isField(data.field) ? data.field : "server");
       }
@@ -85,7 +94,7 @@ export default function RegisterForm({
         </p>
       ) : (
         <p id={`reg-${field}-hint`} className="mt-1 text-xs text-text-secondary">
-          {t(`reg_${field}_hint`)}
+          {t(`${prefix}_${field}_hint`)}
         </p>
       )}
     </div>
@@ -94,31 +103,33 @@ export default function RegisterForm({
   return (
     <>
       <div className="mb-6 text-center">
-        <div className="text-4xl mb-3" aria-hidden="true">👶</div>
-        <h2 className="text-xl font-semibold text-text-primary mb-1">{t("reg_title")}</h2>
-        <p className="text-text-secondary text-sm">{t("reg_subtitle")}</p>
+        <div className="text-4xl mb-3" aria-hidden="true">{mode === "register" ? "👶" : "🔑"}</div>
+        <h2 className="text-xl font-semibold text-text-primary mb-1">{t(`${prefix}_title`)}</h2>
+        <p className="text-text-secondary text-sm">{t(`${prefix}_subtitle`)}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {renderField("bed")}
         {renderField("word")}
-        {(error === "locked" || error === "server") && (
+        {(error === "locked" || error === "not_found" || error === "server") && (
           <p role="alert" className="text-sm text-danger text-center">
-            {error === "locked" ? t("err_reg_locked", { minutes }) : t("err_server")}
+            {error === "server" && t("err_server")}
+            {error === "not_found" && t("err_not_found")}
+            {error === "locked" && t(`err_${prefix}_locked`, { minutes })}
           </p>
         )}
         <PrimaryButton
           type="submit"
           loading={loading}
-          loadingText={t("reg_loading")}
+          loadingText={t(`${prefix}_loading`)}
           disabled={!values.bed.trim() || !values.word.trim()}
         >
-          {t("reg_submit")}
+          {t(`${prefix}_submit`)}
         </PrimaryButton>
       </form>
 
       <p className="mt-4 text-xs text-text-secondary text-center leading-relaxed">
-        {t("reg_privacy")}
+        {t(mode === "register" ? "reg_privacy" : "rec_note")}
       </p>
       <button
         type="button"

@@ -4,14 +4,16 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import PrimaryButton from "./PrimaryButton";
 
-/** Código recién creado: se enseña una vez, para guardarlo antes de entrar. */
+/** Código recién creado o recuperado, para guardarlo antes de entrar. */
 export default function NewCode({
   code,
+  recovered,
   loading,
   error,
   onEnter,
 }: {
   code: string;
+  recovered: boolean;
   loading: boolean;
   error: string;
   onEnter: () => void;
@@ -31,7 +33,7 @@ export default function NewCode({
   return (
     <div className="text-center">
       <div className="text-4xl mb-3" aria-hidden="true">🌟</div>
-      <h2 className="text-xl font-semibold text-text-primary mb-1">{t("new_title")}</h2>
+      <h2 className="text-xl font-semibold text-text-primary mb-1">{t(recovered ? "rec_found" : "new_title")}</h2>
       <p className="text-text-secondary text-sm mb-5">{t("new_subtitle")}</p>
 
       <p
@@ -55,7 +57,9 @@ export default function NewCode({
       {error && (
         <p role="alert" className="mt-3 text-sm text-danger">{error}</p>
       )}
-      <p className="mt-4 text-xs text-text-secondary leading-relaxed">{t("new_lost")}</p>
+      {!recovered && (
+        <p className="mt-4 text-xs text-text-secondary leading-relaxed">{t("new_lost")}</p>
+      )}
     </div>
   );
 }
