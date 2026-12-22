@@ -1,55 +1,46 @@
 import { z } from "zod";
-import { BED_MAX, cleanText, NAME_MAX } from "@/lib/professionals/patients";
+import { BED_MAX, cleanText } from "@/lib/professionals/patients";
 
 /**
  * Autorregistro de familias: validación y etiqueta del código.
  *
- * Minimización de datos (RGPD): nombre del bebé, iniciales del apellido y,
- * si la familia quiere, la cama. Se guardan juntos y cifrados en la etiqueta
- * del código (access_codes.label) y solo se ven en el panel de admin, para
- * poder recuperar un código perdido.
+ * Minimización de datos (RGPD): solo la cama y una palabra de recuperación,
+ * sin nombres ni iniciales. Se guardan cifradas en la etiqueta del código
+ * (access_codes.label); la fecha de registro es su created_at. Solo se ven en
+ * el panel de admin, para poder devolver un código perdido.
  */
 
-export const INITIALS_MAX = 3;
+export const WORD_MAX = 20;
 
-const name = z
-  .string()
-  .transform(cleanText)
-  .pipe(
-    z
-      .string()
-      .max(NAME_MAX)
-      // Letras de cualquier alfabeto; empieza siempre por letra
-      .regex(/^\p{L}[\p{L}\p{M}\u200c'’\-. ]*$/u)
-  );
-
-/** "g. l." → "GL". Si llega un apellido entero, no se acepta. */
-const initials = z
-  .string()
-  .max(20)
-  .regex(/^[\p{L}\p{M}\-.۔ ]*$/u)
-  .transform((v) => v.replace(/[^\p{L}]/gu, "").toUpperCase())
-  .pipe(z.string().min(1).max(INITIALS_MAX));
-
+/** "12 b" → "12B", para que la misma cama se escriba siempre igual. */
 const bed = z
   .string()
-  .transform(cleanText)
+  .max(BED_MAX * 2)
+  .transform((v) => cleanText(v).replace(/ /g, "").toUpperCase())
   .pipe(
     z
       .string()
       .max(BED_MAX)
-      .regex(/^([\p{L}\p{N}][\p{L}\p{N}\-/. ]*)?$/u)
-  )
-  .default("");
+      .regex(/^[\p{L}\p{N}][\p{L}\p{N}\-/.]*$/u)
+  );
 
-export const RegisterSchema = z.object({ name, initials, bed });
+/** Una sola palabra, en cualquier alfabeto: sin espacios no caben frases. */
+const word = z
+  .string()
+  .transform(cleanText)
+  .pipe(
+    z
+      .string()
+      .min(3)
+      .max(WORD_MAX)
+      .regex(/^[\p{L}\p{N}][\p{L}\p{M}\p{N}\u200c'’\-]*$/u)
+  );
+
+export const RegisterSchema = z.object({ bed, word });
 
 export type RegisterInput = z.infer<typeof RegisterSchema>;
 
-/** Etiqueta que verá el admin: "Nadal G. L. · Cama 12B · Autorregistro". */
-export function registerLabel({ name, initials, bed }: RegisterInput): string {
-  const dotted = [...initials].map((letter) => `${letter}.`).join(" ");
-  return [`${name} ${dotted}`, bed && `Cama ${bed}`, "Autorregistro"]
-    .filter(Boolean)
-    .join(" · ");
+/** Etiqueta que verá el admin: "Cama 12B · Palabra: estrella · Autorregistro". */
+export function registerLabel({ bed, word }: RegisterInput): string {
+  return `Cama ${bed} · Palabra: ${word} · Autorregistro`;
 }

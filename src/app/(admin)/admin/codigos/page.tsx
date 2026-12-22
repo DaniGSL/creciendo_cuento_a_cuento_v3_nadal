@@ -418,7 +418,7 @@ export default function CodigosPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por código o etiqueta…"
+            placeholder="Buscar por código, etiqueta o cama (ej.: cama 12B)…"
             className="flex-1 min-w-52 px-4 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-blue-400 bg-white"
           />
           {(["all", "active", "inactive"] as const).map((f) => (

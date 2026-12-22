@@ -5,42 +5,47 @@ import { UI_LANGUAGES, isUiLang } from "@/lib/languages";
 import es from "../../messages/es.json";
 
 describe("RegisterSchema", () => {
-  it("normalizes initials and accepts a missing or empty bed", () => {
-    expect(RegisterSchema.parse({ name: "  Lucía ", initials: "g. l." })).toEqual({
-      name: "Lucía", initials: "GL", bed: "",
+  it("normalizes the bed and accepts words in any alphabet", () => {
+    expect(RegisterSchema.parse({ bed: " 12 b ", word: " estrella " })).toEqual({
+      bed: "12B", word: "estrella",
     });
-    expect(RegisterSchema.safeParse({ name: "Ana", initials: "P", bed: " " }).success).toBe(true);
-  });
-  it("accepts other alphabets", () => {
-    for (const [name, initials] of [["عائشہ", "ع۔ م۔".replace(/۔/g, ".")], ["ليلى", "ل. م."], ["Лиза", "Л. М."]]) {
-      expect(RegisterSchema.safeParse({ name, initials, bed: "12B" }).success).toBe(true);
+    for (const word of ["نجمة", "ستارہ", "звезда", "étoile"]) {
+      expect(RegisterSchema.safeParse({ bed: "3", word }).success, word).toBe(true);
     }
-    // El urdu escribe el punto como "۔"
-    expect(RegisterSchema.parse({ name: "عائشہ", initials: "ع۔ م۔" }).initials).toBe("عم");
   });
-  it("rejects full surnames, symbols and missing data, naming the field", () => {
+  it("requires both fields, rejects phrases and symbols, and names the field", () => {
     const field = (v: unknown) => RegisterSchema.safeParse(v).error?.issues[0].path[0];
-    expect(field({ name: "Ana", initials: "García" })).toBe("initials");
-    expect(field({ name: "Ana", initials: "" })).toBe("initials");
-    expect(field({ name: "", initials: "G" })).toBe("name");
-    expect(field({ name: '=1+1"', initials: "G" })).toBe("name");
-    expect(field({ name: "Ana", initials: "G", bed: '"12' })).toBe("bed");
+    expect(field({ bed: "", word: "estrella" })).toBe("bed");
+    expect(field({ bed: '"12', word: "estrella" })).toBe("bed");
+    expect(field({ bed: "12", word: "" })).toBe("word");
+    expect(field({ bed: "12", word: "Lucía García" })).toBe("word");
+    expect(field({ bed: "12", word: "=SUMA" })).toBe("word");
+    expect(field({ bed: "12", word: "x".repeat(21) })).toBe("word");
+  });
+  it("ignores names sent by mistake", () => {
+    expect(RegisterSchema.parse({ bed: "1", word: "luna", name: "Ana" })).not.toHaveProperty("name");
   });
 });
 
 describe("recovering a lost code", () => {
-  const label = registerLabel({ name: "Lucía", initials: "GL", bed: "12B" });
+  const label = registerLabel({ bed: "12B", word: "estrella" });
+  const code = "LUNA-GATO-MAR-4125";
   it("builds a readable label", () => {
-    expect(label).toBe("Lucía G. L. · Cama 12B · Autorregistro");
-    expect(registerLabel({ name: "Ana", initials: "P", bed: "" })).toBe("Ana P. · Autorregistro");
+    expect(label).toBe("Cama 12B · Palabra: estrella · Autorregistro");
   });
-  it("finds it by words in any order, ignoring accents and dots", () => {
-    const code = "LUNA-GATO-MAR-1234";
-    for (const q of ["", "lucia 12b", "12B Lucía", "lucia gl", "G. L.", "luna-gato"]) {
+  it("finds a specific bed, not other numbers", () => {
+    for (const q of ["cama 12b", "Cama 12", "estrella cama 12B", ""]) {
       expect(matchesSearch(q, code, label), q).toBe(true);
     }
-    expect(matchesSearch("lucia 14", code, label)).toBe(false);
-    expect(matchesSearch("luna", code, null)).toBe(true);
+    expect(matchesSearch("cama 1", code, label)).toBe(false);
+    expect(matchesSearch("cama 41", code, label)).toBe(false);
+    expect(matchesSearch("cama 12", code, registerLabel({ bed: "112", word: "sol" }))).toBe(false);
+    expect(matchesSearch("cama 12", code, null)).toBe(false);
+  });
+  it("still finds codes and other labels, ignoring accents", () => {
+    expect(matchesSearch("luna-gato", code, null)).toBe(true);
+    expect(matchesSearch("garcia familia", code, "Familia García")).toBe(true);
+    expect(matchesSearch("lote", code, "Familia García")).toBe(false);
   });
 });
 

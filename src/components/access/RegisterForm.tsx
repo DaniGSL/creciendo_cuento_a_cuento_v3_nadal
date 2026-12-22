@@ -4,16 +4,16 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import PrimaryButton from "./PrimaryButton";
 
-type Field = "name" | "initials" | "bed";
+type Field = "bed" | "word";
 type RegisterError = Field | "locked" | "server";
 
-const EMPTY: Record<Field, string> = { name: "", initials: "", bed: "" };
-const MAX_LENGTH: Record<Field, number> = { name: 24, initials: 8, bed: 12 };
+const EMPTY: Record<Field, string> = { bed: "", word: "" };
+const MAX_LENGTH: Record<Field, number> = { bed: 12, word: 20 };
 
 const isField = (value: unknown): value is Field =>
-  value === "name" || value === "initials" || value === "bed";
+  value === "bed" || value === "word";
 
-/** Autorregistro: nombre del bebé, iniciales del apellido y cama (opcional). */
+/** Autorregistro: cama y palabra de recuperación, sin nombres. */
 export default function RegisterForm({
   onRegistered,
   onBack,
@@ -59,9 +59,6 @@ export default function RegisterForm({
     <div>
       <label htmlFor={`reg-${field}`} className="block text-sm font-semibold text-text-primary mb-1">
         {t(`reg_${field}`)}
-        {field === "bed" && (
-          <span className="font-normal text-text-secondary"> ({t("reg_optional")})</span>
-        )}
       </label>
       <input
         id={`reg-${field}`}
@@ -73,18 +70,22 @@ export default function RegisterForm({
         }}
         placeholder={t(`reg_${field}_placeholder`)}
         maxLength={MAX_LENGTH[field]}
-        required={field !== "bed"}
+        required
         disabled={loading}
         autoComplete="off"
         spellCheck={false}
         aria-invalid={error === field}
-        aria-describedby={error === field ? `reg-${field}-error` : undefined}
+        aria-describedby={error === field ? `reg-${field}-error` : `reg-${field}-hint`}
         className="w-full text-base px-4 py-3 rounded-xl bg-surface-low border border-transparent focus:outline-none focus:border-primary transition-colors placeholder:text-text-secondary/50 text-text-primary"
         style={{ borderColor: error === field ? "var(--color-danger)" : undefined }}
       />
-      {error === field && (
+      {error === field ? (
         <p id={`reg-${field}-error`} role="alert" className="mt-1 text-sm text-danger">
           {t(`err_${field}`)}
+        </p>
+      ) : (
+        <p id={`reg-${field}-hint`} className="mt-1 text-xs text-text-secondary">
+          {t(`reg_${field}_hint`)}
         </p>
       )}
     </div>
@@ -99,9 +100,8 @@ export default function RegisterForm({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {renderField("name")}
-        {renderField("initials")}
         {renderField("bed")}
+        {renderField("word")}
         {(error === "locked" || error === "server") && (
           <p role="alert" className="text-sm text-danger text-center">
             {error === "locked" ? t("err_reg_locked", { minutes }) : t("err_server")}
@@ -111,14 +111,14 @@ export default function RegisterForm({
           type="submit"
           loading={loading}
           loadingText={t("reg_loading")}
-          disabled={!values.name.trim() || !values.initials.trim()}
+          disabled={!values.bed.trim() || !values.word.trim()}
         >
           {t("reg_submit")}
         </PrimaryButton>
       </form>
 
       <p className="mt-4 text-xs text-text-secondary text-center leading-relaxed">
-        {t("reg_purpose")}
+        {t("reg_privacy")}
       </p>
       <button
         type="button"
