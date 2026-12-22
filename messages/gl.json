@@ -186,6 +186,8 @@
     "status_reviewing": "Revisando que todo sexa apropiado…",
     "status_retrying": "Axustando o conto…",
     "status_finalizing": "Dando os últimos toques…",
+    "status_reconnecting": "Cortouse a conexión: recuperando o teu conto…",
+    "error_connection": "Perdeuse a conexión. Volve premer o botón: se o teu conto xa está creado, abrirase ese mesmo.",
     "tio_label": "Tió de Nadal: dálle un golpiño",
     "tio_hint_pointer": "Dálle golpiños suaves ao Tió co pau: estache preparando o conto de agasallo!",
     "tio_hint_touch": "Dálle toquiños suaves ao Tió co dedo: estache preparando o conto de agasallo!",

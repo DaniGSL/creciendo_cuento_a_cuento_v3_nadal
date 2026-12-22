@@ -186,6 +186,8 @@
     "status_reviewing": "Revisant que tot sigui apropiat…",
     "status_retrying": "Ajustant el conte…",
     "status_finalizing": "Fent els últims retocs…",
+    "status_reconnecting": "S'ha tallat la connexió: recuperant el teu conte…",
+    "error_connection": "S'ha perdut la connexió. Torna a prémer el botó: si el teu conte ja està creat, s'obrirà aquest mateix.",
     "tio_label": "Tió de Nadal: fes-li un copet",
     "tio_hint_pointer": "Dona copets suaus al Tió amb el bastó: t'està preparant el conte de regal!",
     "tio_hint_touch": "Dona copets suaus al Tió amb el dit: t'està preparant el conte de regal!",
