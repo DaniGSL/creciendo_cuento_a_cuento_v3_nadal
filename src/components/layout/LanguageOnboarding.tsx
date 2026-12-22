@@ -3,23 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import Flag from "@/components/layout/Flag";
+import { UI_LANGUAGES } from "@/lib/languages";
 
 /**
  * Modal de bienvenida en el primer acceso: la familia elige el idioma de la
  * interfaz sin tener que navegar antes en un idioma que no entiende.
- * Cada opción se muestra en su propio idioma (no se traduce).
  */
-const LANG_OPTIONS = [
-  { value: "es", flag: "🇪🇸", label: "Español" },
-  { value: "ca", flag: "🏴", label: "Català" },
-  { value: "gl", flag: "🐚", label: "Galego" },
-  { value: "en", flag: "🇬🇧", label: "English" },
-  { value: "fr", flag: "🇫🇷", label: "Français" },
-  { value: "pt", flag: "🇵🇹", label: "Português" },
-  { value: "ar", flag: "🇲🇦", label: "العربية" },
-  { value: "ur", flag: "🇵🇰", label: "اردو" },
-  { value: "ru", flag: "🇷🇺", label: "Русский" },
-];
 
 export default function LanguageOnboarding() {
   const router = useRouter();
@@ -64,7 +54,7 @@ export default function LanguageOnboarding() {
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          {LANG_OPTIONS.map((opt) => (
+          {UI_LANGUAGES.map((opt) => (
             <button
               key={opt.value}
               type="button"
@@ -85,7 +75,7 @@ export default function LanguageOnboarding() {
                     : "var(--color-text-primary)",
               }}
             >
-              <span>{opt.flag}</span>
+              <Flag lang={opt.value} />
               {opt.label}
             </button>
           ))}
