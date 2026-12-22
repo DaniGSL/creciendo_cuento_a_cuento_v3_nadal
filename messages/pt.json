@@ -186,6 +186,8 @@
     "status_reviewing": "A verificar que tudo é apropriado…",
     "status_retrying": "A ajustar a história…",
     "status_finalizing": "A dar os últimos retoques…",
+    "status_reconnecting": "A ligação foi interrompida: a recuperar a sua história…",
+    "error_connection": "A ligação foi perdida. Prima o botão novamente: se a sua história já estiver criada, será essa a abrir.",
     "tio_label": "Tió de Nadal: dê-lhe um toque",
     "tio_hint_pointer": "Dê toques suaves no Tió com o pau: está a preparar-lhe a história de presente!",
     "tio_hint_touch": "Dê toques suaves no Tió com o dedo: está a preparar-lhe a história de presente!",

@@ -186,6 +186,8 @@
     "status_reviewing": "Vérification que tout est adapté aux enfants…",
     "status_retrying": "Ajustement de l'histoire…",
     "status_finalizing": "Dernières touches…",
+    "status_reconnecting": "Connexion interrompue : récupération de votre histoire…",
+    "error_connection": "La connexion a été perdue. Appuyez de nouveau sur le bouton : si votre histoire est déjà créée, c'est elle qui s'ouvrira.",
     "tio_label": "Tió de Nadal : donnez-lui une petite tape",
     "tio_hint_pointer": "Tapotez doucement le Tió avec le bâton : il vous prépare l'histoire en cadeau !",
     "tio_hint_touch": "Tapotez doucement le Tió avec le doigt : il vous prépare l'histoire en cadeau !",

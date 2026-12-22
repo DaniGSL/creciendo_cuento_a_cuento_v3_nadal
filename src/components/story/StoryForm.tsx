@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { Story, StoryCharacter, StoryGenre, StoryLanguage, ReadingLevel } from "@/types/database";
@@ -18,6 +18,16 @@ import {
   type StoryLength,
 } from "@/lib/utils/reading-level";
 import { SAGAS_ENABLED } from "@/lib/features";
+import {
+  ConnectionLostError,
+  SERVER_DEADLINE_MS,
+  clearPending,
+  loadPending,
+  requestStory,
+  savePending,
+  waitForStory,
+  type GenStatus,
+} from "@/lib/story/generation";
 
 type Step = 1 | 2 | 3;
 
@@ -37,8 +47,6 @@ type SagaCandidate = Pick<
   Story,
   "id" | "title" | "language" | "characters" | "reading_level" | "genre" | "saga_id" | "chapter_number" | "created_at"
 >;
-
-type GenStatus = "writing" | "reviewing" | "retrying" | "finalizing";
 
 const LANGUAGES: StoryLanguage[] = [
   "español", "catalán", "gallego", "inglés",
@@ -171,88 +179,78 @@ export default function StoryForm({
   const effectiveGenre = form.genre === "Otro" ? form.genreCustom.trim() : (form.genre ?? "");
   const effectiveLocation = form.location === "Otro" ? form.locationCustom.trim() : (form.location ?? "");
 
+  // Id del intento en curso. Se conserva mientras no cambien los datos: así,
+  // volver a pulsar «Generar» tras un error no puede crear otro cuento igual.
+  const attempt = useRef<{ key: string; id: string } | null>(null);
+
+  const showStory = (id: string) => {
+    clearPending(id);
+    // El Tió suelta el regalo y desaparece; luego se navega (onFinished)
+    router.prefetch(`/cuento/${id}`);
+    setReadyStoryId(id);
+  };
+
   const handleGenerate = async () => {
     setIsGenerating(true);
     setReadyStoryId(null);
     setGenStatus("writing");
     setError(null);
+
+    const payload = {
+      characters: sagaOrigin ? sagaOrigin.characters : form.selectedCharacters,
+      genre: effectiveGenre,
+      location: effectiveLocation,
+      language: sagaOrigin ? sagaOrigin.language : form.language,
+      readingLevel: form.readingLevel,
+      length: form.length,
+      ...(form.instructions.trim()
+        ? { instructions: form.instructions.trim() }
+        : {}),
+      ...(sagaOrigin ? { continueFromStoryId: sagaOrigin.id } : {}),
+    };
+    const key = JSON.stringify(payload);
+    if (attempt.current?.key !== key) {
+      attempt.current = { key, id: crypto.randomUUID() };
+    }
+    const pending = { id: attempt.current.id, startedAt: Date.now() };
+    savePending(pending);
+
     try {
-      const res = await fetch("/api/generate-story", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          characters: sagaOrigin
-            ? sagaOrigin.characters
-            : form.selectedCharacters,
-          genre: effectiveGenre,
-          location: effectiveLocation,
-          language: sagaOrigin ? sagaOrigin.language : form.language,
-          readingLevel: form.readingLevel,
-          length: form.length,
-          ...(form.instructions.trim()
-            ? { instructions: form.instructions.trim() }
-            : {}),
-          ...(sagaOrigin ? { continueFromStoryId: sagaOrigin.id } : {}),
-        }),
-      });
-
-      if (!res.ok || !res.body) {
-        const data = await res.json().catch(() => ({}));
-        const err = data.error;
-        if (typeof err === "string") throw new Error(err);
-        if (err && typeof err === "object") {
-          const fieldErrors = err.fieldErrors
-            ? Object.entries(err.fieldErrors as Record<string, string[]>)
-                .map(([, msgs]) => msgs.join(", "))
-                .filter(Boolean)
-            : [];
-          const formErrors: string[] = Array.isArray(err.formErrors) ? err.formErrors : [];
-          const messages = [...formErrors, ...fieldErrors];
-          throw new Error(messages.length > 0 ? messages.join("; ") : "Error validando los datos del cuento");
-        }
-        throw new Error("Error generando el cuento");
-      }
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const parts = buffer.split("\n\n");
-        buffer = parts.pop() ?? "";
-
-        for (const part of parts) {
-          const line = part.trim();
-          if (!line.startsWith("data: ")) continue;
-          const event = JSON.parse(line.slice(6)) as {
-            status?: string;
-            done?: boolean;
-            id?: string;
-            error?: string;
-          };
-          if (event.error) throw new Error(event.error);
-          if (event.status === "reviewing") setGenStatus("reviewing");
-          if (event.status === "retrying") setGenStatus("retrying");
-          if (event.status === "finalizing") setGenStatus("finalizing");
-          if (event.done && event.id) {
-            // El Tió suelta el regalo y desaparece; luego se navega (onFinished)
-            router.prefetch(`/cuento/${event.id}`);
-            setReadyStoryId(event.id);
-            return;
-          }
-        }
-      }
-
-      throw new Error("El cuento no se completó correctamente");
+      showStory(await requestStory(payload, pending, setGenStatus));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error desconocido");
+      if (e instanceof ConnectionLostError) {
+        setError(t("error_connection"));
+      } else {
+        clearPending(pending.id);
+        setError(e instanceof Error ? e.message : "Error desconocido");
+      }
       setIsGenerating(false);
     }
   };
+
+  // Si el móvil recargó la página a mitad de un cuento, se retoma la espera.
+  useEffect(() => {
+    const pending = loadPending();
+    if (!pending) return;
+    const abort = new AbortController();
+    if (Date.now() - pending.startedAt < SERVER_DEADLINE_MS) {
+      setIsGenerating(true);
+      setGenStatus("reconnecting");
+    }
+    waitForStory(pending, abort.signal)
+      .then((id) => {
+        if (abort.signal.aborted) return;
+        setIsGenerating(true);
+        showStory(id);
+      })
+      .catch(() => {
+        if (abort.signal.aborted) return;
+        clearPending(pending.id);
+        setIsGenerating(false);
+      });
+    return () => abort.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
@@ -618,29 +616,6 @@ export default function StoryForm({
             {/* Generate button */}
             {isGenerating ? (
               <div className="text-center py-4">
-                <TioDeNadal
-                  done={readyStoryId !== null}
-                  onFinished={() => {
-                    if (readyStoryId) router.push(`/cuento/${readyStoryId}`);
-                  }}
-                  label={t("tio_label")}
-                  hintPointer={t("tio_hint_pointer")}
-                  hintTouch={t("tio_hint_touch")}
-                  doneText={t("tio_done")}
-                  status={
-                    <p className="text-sm mt-1 opacity-90">
-                      {genStatus === "reviewing"
-                        ? t("status_reviewing")
-                        : genStatus === "retrying"
-                          ? t("status_retrying")
-                          : genStatus === "finalizing"
-                            ? t("status_finalizing")
-                            : t("writing")}
-                      {" · "}
-                      {t("writing_wait")}
-                    </p>
-                  }
-                />
                 <p className="text-sm text-text-secondary">
                   {t("writing")}
                 </p>
@@ -661,6 +636,34 @@ export default function StoryForm({
           </div>
         )}
       </div>
+
+      {/* Fuera de los pasos: también se ve al retomar un cuento tras recargar */}
+      {isGenerating && (
+        <TioDeNadal
+          done={readyStoryId !== null}
+          onFinished={() => {
+            if (readyStoryId) router.push(`/cuento/${readyStoryId}`);
+          }}
+          label={t("tio_label")}
+          hintPointer={t("tio_hint_pointer")}
+          hintTouch={t("tio_hint_touch")}
+          doneText={t("tio_done")}
+          status={
+            <p className="text-sm mt-1 opacity-90">
+              {genStatus === "reviewing"
+                ? t("status_reviewing")
+                : genStatus === "retrying"
+                  ? t("status_retrying")
+                  : genStatus === "finalizing"
+                    ? t("status_finalizing")
+                    : genStatus === "reconnecting"
+                      ? t("status_reconnecting")
+                      : t("writing")}
+              {genStatus !== "reconnecting" && ` · ${t("writing_wait")}`}
+            </p>
+          }
+        />
+      )}
 
       {/* Navigation */}
       <div className="flex justify-between mt-5">

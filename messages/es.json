@@ -186,6 +186,8 @@
     "status_reviewing": "Revisando que todo sea apropiado…",
     "status_retrying": "Ajustando el cuento…",
     "status_finalizing": "Dando los últimos toques…",
+    "status_reconnecting": "Se cortó la conexión: recuperando tu cuento…",
+    "error_connection": "Se ha perdido la conexión. Vuelve a pulsar el botón: si tu cuento ya está creado, se abrirá ese mismo.",
     "tio_label": "Tió de Nadal: dale un golpecito",
     "tio_hint_pointer": "Dale golpecitos suaves al Tió con el palo: ¡te está preparando el cuento de regalo!",
     "tio_hint_touch": "Dale toquecitos suaves al Tió con el dedo: ¡te está preparando el cuento de regalo!",

@@ -60,6 +60,9 @@ const GenerateStorySchema = z.object({
   length: z.enum(["corto", "normal", "largo"]).default("normal"),
   instructions: z.string().max(600).trim().optional(),
   continueFromStoryId: z.string().uuid().optional(),
+  // Id que tendrá el cuento, elegido por el navegador en cada intento: si se
+  // repite la petición tras un corte, no se crea un segundo cuento.
+  storyId: z.string().uuid().optional(),
 });
 
 const KEEP_ALIVE = new TextEncoder().encode(": ping\n\n");
@@ -77,6 +80,12 @@ type SagaChapterRow = {
   chapter_number: number | null;
   language: string;
   characters: StoryCharacter[];
+};
+
+const SSE_HEADERS = {
+  "Content-Type": "text/event-stream",
+  "Cache-Control": "no-cache",
+  Connection: "keep-alive",
 };
 
 export async function POST(request: NextRequest) {
@@ -98,11 +107,28 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { genre, location, readingLevel, length, instructions } =
+  const { genre, location, readingLevel, length, instructions, storyId } =
     parsed.data;
   let { characters, language } = parsed.data;
 
   const supabase = createServerClient();
+
+  const findOwnStory = async (id: string) => {
+    const { data } = await supabase
+      .from("stories")
+      .select("id")
+      .eq("id", id)
+      .eq("profile_id", session.profileId)
+      .maybeSingle();
+    return data as { id: string } | null;
+  };
+
+  // Reintento de una petición que sí llegó a guardar el cuento: se devuelve ese.
+  if (storyId && (await findOwnStory(storyId))) {
+    return new Response(sseEvent({ done: true, id: storyId }) as BodyInit, {
+      headers: SSE_HEADERS,
+    });
+  }
 
   // ── Contexto de saga (si se continúa un cuento existente) ─────────────
   let sagaContext: SagaContext | undefined;
@@ -213,13 +239,24 @@ export async function POST(request: NextRequest) {
       // la familia cuando el revisor lo ha aprobado (y ahorra datos en el
       // móvil). Para que la conexión no se corte por inactividad se manda un
       // comentario SSE vacío cada pocos segundos, que el navegador ignora.
-      const keepAlive = setInterval(() => {
+      // Si el navegador se ha desconectado, el envío falla sin más: el cuento
+      // se termina y se guarda igualmente para que la familia lo recupere.
+      const send = (chunk: Uint8Array) => {
         try {
-          controller.enqueue(KEEP_ALIVE);
+          controller.enqueue(chunk);
         } catch {
-          clearInterval(keepAlive);
+          /* navegador desconectado */
         }
-      }, KEEP_ALIVE_MS);
+      };
+      const close = () => {
+        try {
+          controller.close();
+        } catch {
+          /* navegador desconectado */
+        }
+      };
+      send(KEEP_ALIVE); // la respuesta empieza ya, no a los 15 s
+      const keepAlive = setInterval(() => send(KEEP_ALIVE), KEEP_ALIVE_MS);
 
       try {
         // Genera un cuento completo por streaming y devuelve el texto.
@@ -258,24 +295,24 @@ export async function POST(request: NextRequest) {
           const fullText = await generateOnce();
 
           if (!fullText.trim()) {
-            controller.enqueue(
+            send(
               sseEvent({ error: "El modelo no devolvió contenido" })
             );
-            controller.close();
+            close();
             return;
           }
 
           ({ title, content } = parseStory(fullText));
 
           if (!title || !content) {
-            controller.enqueue(
+            send(
               sseEvent({ error: "Formato de respuesta inválido" })
             );
-            controller.close();
+            close();
             return;
           }
 
-          controller.enqueue(sseEvent({ status: "reviewing" }));
+          send(sseEvent({ status: "reviewing" }));
           const review = await reviewStory({ title, content });
 
           if (review.apto) {
@@ -288,22 +325,22 @@ export async function POST(request: NextRequest) {
             review.motivo
           );
           if (attempt === 1) {
-            controller.enqueue(sseEvent({ status: "retrying" }));
+            send(sseEvent({ status: "retrying" }));
           }
         }
 
         if (!approved) {
-          controller.enqueue(
+          send(
             sseEvent({
               error:
                 "No hemos podido generar un cuento que cumpla nuestras normas de contenido infantil. Prueba a cambiar las indicaciones.",
             })
           );
-          controller.close();
+          close();
           return;
         }
 
-        controller.enqueue(sseEvent({ status: "finalizing" }));
+        send(sseEvent({ status: "finalizing" }));
 
         // ── Resumen para sagas/biblioteca (no bloqueante si falla) ──────
         const summary = await summarizeStory({ title, content, language });
@@ -317,6 +354,7 @@ export async function POST(request: NextRequest) {
         const { data: story, error: dbError } = await supabase
           .from("stories")
           .insert({
+            ...(storyId ? { id: storyId } : {}),
             profile_id: session.profileId,
             title,
             content,
@@ -332,10 +370,17 @@ export async function POST(request: NextRequest) {
           .select()
           .single();
 
+        // Dos peticiones del mismo intento a la vez: gana la primera guardada.
+        if (dbError?.code === "23505" && storyId && (await findOwnStory(storyId))) {
+          send(sseEvent({ done: true, id: storyId }));
+          close();
+          return;
+        }
+
         if (dbError || !story) {
           console.error("Error saving story:", dbError);
-          controller.enqueue(sseEvent({ error: "Error al guardar el cuento" }));
-          controller.close();
+          send(sseEvent({ error: "Error al guardar el cuento" }));
+          close();
           return;
         }
 
@@ -349,12 +394,12 @@ export async function POST(request: NextRequest) {
         }
 
         resolveCoverJob(story.id);
-        controller.enqueue(sseEvent({ done: true, id: story.id }));
-        controller.close();
+        send(sseEvent({ done: true, id: story.id }));
+        close();
       } catch (e) {
         console.error("POST /api/generate-story stream error:", e);
-        controller.enqueue(sseEvent({ error: "Error interno del servidor" }));
-        controller.close();
+        send(sseEvent({ error: "Error interno del servidor" }));
+        close();
       } finally {
         clearInterval(keepAlive);
         resolveCoverJob(null); // sin efecto si ya se resolvió con el id
@@ -362,11 +407,5 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      Connection: "keep-alive",
-    },
-  });
+  return new Response(stream, { headers: SSE_HEADERS });
 }

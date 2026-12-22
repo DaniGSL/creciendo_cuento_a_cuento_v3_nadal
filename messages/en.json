@@ -186,6 +186,8 @@
     "status_reviewing": "Checking everything is child-friendly…",
     "status_retrying": "Adjusting the story…",
     "status_finalizing": "Adding the final touches…",
+    "status_reconnecting": "Connection lost: recovering your story…",
+    "error_connection": "The connection was lost. Press the button again: if your story has already been created, that one will open.",
     "tio_label": "Tió de Nadal: give it a tap",
     "tio_hint_pointer": "Give the Tió gentle taps with the stick: it's getting your story ready as a gift!",
     "tio_hint_touch": "Give the Tió gentle taps with your finger: it's getting your story ready as a gift!",
