@@ -10,7 +10,7 @@ import {
 // Routes that don't require authentication
 const PUBLIC_ROUTES = ["/acceso"];
 // API routes that are public
-const PUBLIC_API_ROUTES = ["/api/auth/login", "/api/auth/register", "/api/auth/language"];
+const PUBLIC_API_ROUTES = ["/api/auth/login", "/api/auth/register", "/api/auth/recover", "/api/auth/language"];
 // Routes that require admin cookie
 const ADMIN_ROUTES = ["/admin", "/api/admin"];
 
