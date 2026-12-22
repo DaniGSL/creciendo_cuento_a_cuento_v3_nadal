@@ -330,11 +330,6 @@ export default function PerfilPage() {
         </button>
       </section>
 
-      {/* Privacy note */}
-      <p className="text-xs text-text-secondary text-center leading-relaxed pb-4">
-        {t("privacy")}
-      </p>
-
       {/* Acceso discreto al área de profesionales (protegida con contraseña) */}
       <div className="text-center pb-4">
         <Link

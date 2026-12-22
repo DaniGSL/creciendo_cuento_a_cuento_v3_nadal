@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import AdminHeader from "@/components/admin/AdminHeader";
+import { matchesSearch } from "@/lib/admin/search";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -231,7 +232,7 @@ function CodeRow({
 
       {/* Label */}
       <td className="px-4 py-3">
-        <span className="text-sm text-gray-600 truncate max-w-[180px] inline-block">
+        <span className="text-sm text-gray-600 truncate max-w-[340px] inline-block" title={code.label ?? undefined}>
           {code.label ?? <span className="text-gray-300 italic">Sin etiqueta</span>}
         </span>
       </td>
@@ -318,14 +319,7 @@ export default function CodigosPage() {
     return codes.filter((c) => {
       if (filterStatus === "active" && !c.is_active) return false;
       if (filterStatus === "inactive" && c.is_active) return false;
-      if (search) {
-        const q = search.toLowerCase();
-        return (
-          c.code.toLowerCase().includes(q) ||
-          (c.label ?? "").toLowerCase().includes(q)
-        );
-      }
-      return true;
+      return matchesSearch(search, c.code, c.label);
     });
   }, [codes, search, filterStatus]);
 

@@ -3,15 +3,28 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import LanguagePicker from "@/components/access/LanguagePicker";
+import NewCode from "@/components/access/NewCode";
+import PrimaryButton from "@/components/access/PrimaryButton";
+import RegisterForm from "@/components/access/RegisterForm";
 import GoldSeal from "@/components/xmas/GoldSeal";
 import { requestPageTurn } from "@/components/xmas/PageTurnReveal";
+import type { UiLang } from "@/lib/languages";
+
+type View = "login" | "register" | "new-code";
+type LoginError = { key: "err_code" | "err_locked" | "err_server"; minutes: number };
 
 export default function AccesoPage() {
   const router = useRouter();
   const t = useTranslations("access");
+  const [view, setView] = useState<View>("login");
   const [code, setCode] = useState("");
-  const [error, setError] = useState("");
+  // Idioma elegido con las banderas: se guarda en el perfil al entrar
+  const [chosenLang, setChosenLang] = useState<UiLang | null>(null);
+  const [error, setError] = useState<LoginError | null>(null);
   const [loading, setLoading] = useState(false);
+  const errorText = error ? t(error.key, { minutes: error.minutes }) : "";
+
   // Limpia la entrada: solo letras (con tildes), dígitos y guiones; mayúsculas
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
@@ -19,25 +32,27 @@ export default function AccesoPage() {
       .replace(/[^A-ZÁÉÍÓÚÑ0-9-]/g, "")
       .slice(0, 50);
     setCode(value);
-    setError("");
+    setError(null);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const login = async () => {
     setLoading(true);
-    setError("");
+    setError(null);
 
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ code, lang: chosenLang ?? undefined }),
       });
 
-      const data = await res.json();
-
       if (!res.ok) {
-        setError(data.error || "Error al acceder");
+        const data = await res.json().catch(() => null);
+        setError({
+          key:
+            res.status === 429 ? "err_locked" : res.status < 500 ? "err_code" : "err_server",
+          minutes: data?.minutes ?? 1,
+        });
         return;
       }
 
@@ -46,14 +61,14 @@ export default function AccesoPage() {
       router.push("/");
       router.refresh();
     } catch {
-      setError("Error de conexión. Inténtalo de nuevo.");
+      setError({ key: "err_server", minutes: 0 });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="xmas-sky relative min-h-screen flex items-center justify-center p-4 pt-24 md:pt-4 overflow-hidden">
+    <div className="xmas-sky relative min-h-screen flex items-center justify-center p-4 pt-24 md:py-8 overflow-hidden">
       <div className="snowfall" aria-hidden="true" />
       {/* Sello dorado del premio: en un lateral en PC, arriba a la derecha en móvil */}
       <GoldSeal className="absolute z-10 -rotate-12 drop-shadow-lg w-20 top-2 right-2 sm:w-28 md:w-40 lg:w-44 md:top-10 md:right-auto md:left-10 lg:left-16" />
@@ -70,89 +85,91 @@ export default function AccesoPage() {
 
         {/* Card */}
         <div
-          className="bg-surface-card rounded-3xl p-8"
+          className="bg-surface-card rounded-3xl p-6 sm:p-8"
           style={{ boxShadow: "0 20px 50px rgba(5, 20, 90, 0.35)" }}
         >
-          <div className="mb-6 text-center">
-            <div className="text-4xl mb-3">⭐</div>
-            <h2 className="text-xl font-semibold text-text-primary mb-1">
-              {t("title")}
-            </h2>
-            <p className="text-text-secondary text-sm">
-              {t("subtitle")}
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <input
-                type="text"
-                value={code}
-                onChange={handleInput}
-                placeholder={t("placeholder")}
-                className="w-full text-center text-lg font-mono tracking-widest px-4 py-3 rounded-xl bg-surface-low border border-transparent focus:outline-none focus:border-primary transition-colors placeholder:text-text-secondary/50 text-text-primary"
-                style={{ borderColor: error ? "var(--color-danger)" : undefined }}
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                maxLength={50}
-                disabled={loading}
-              />
-              {error && (
-                <p className="mt-2 text-sm text-danger text-center">{error}</p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading || code.length < 10}
-              className="w-full py-3 px-6 rounded-pill font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{
-                background:
-                  "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)",
-                borderRadius: "var(--radius-pill)",
+          {view === "register" && (
+            <RegisterForm
+              onRegistered={(newCode) => {
+                setCode(newCode);
+                setView("new-code");
               }}
-            >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <svg
-                    className="animate-spin h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v8H4z"
-                    />
-                  </svg>
-                  {t("loading")}
-                </span>
-              ) : (
-                t("btn")
-              )}
-            </button>
-          </form>
+              onBack={() => setView("login")}
+            />
+          )}
 
-          <p className="mt-6 text-xs text-text-secondary text-center leading-relaxed">
-            {t("no_code")}
-            <br />
-            {t("code_personal")}
-          </p>
+          {view === "new-code" && (
+            <NewCode code={code} loading={loading} error={errorText} onEnter={login} />
+          )}
+
+          {view === "login" && (
+            <>
+              <div className="mb-6 text-center">
+                <div className="text-4xl mb-3">⭐</div>
+                <h2 className="text-xl font-semibold text-text-primary mb-1">
+                  {t("title")}
+                </h2>
+                <p className="text-text-secondary text-sm">{t("subtitle")}</p>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  login();
+                }}
+                className="space-y-4"
+              >
+                <div>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={code}
+                    onChange={handleInput}
+                    placeholder={t("placeholder")}
+                    aria-label={t("title")}
+                    className="w-full text-center text-lg font-mono tracking-widest px-4 py-3 rounded-xl bg-surface-low border border-transparent focus:outline-none focus:border-primary transition-colors placeholder:text-text-secondary/50 text-text-primary"
+                    style={{ borderColor: error ? "var(--color-danger)" : undefined }}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    maxLength={50}
+                    disabled={loading}
+                  />
+                  {errorText && (
+                    <p role="alert" className="mt-2 text-sm text-danger text-center">
+                      {errorText}
+                    </p>
+                  )}
+                </div>
+
+                <PrimaryButton
+                  type="submit"
+                  loading={loading}
+                  loadingText={t("loading")}
+                  disabled={code.length < 10}
+                >
+                  {t("btn")}
+                </PrimaryButton>
+              </form>
+
+              <div className="mt-6 border-t border-chip pt-5 text-center">
+                <p className="mb-3 text-sm text-text-secondary">{t("no_code")}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setView("register");
+                  }}
+                  className="w-full rounded-pill border-2 border-primary px-6 py-2.5 font-semibold text-primary-dark transition-colors hover:bg-surface-low"
+                >
+                  {t("register_btn")}
+                </button>
+              </div>
+            </>
+          )}
         </div>
 
-        {/* Privacy note */}
-        <p className="mt-4 text-xs text-white/85 text-center">
-          {t("privacy")}
-        </p>
+        <LanguagePicker onChosen={setChosenLang} />
       </div>
     </div>
   );

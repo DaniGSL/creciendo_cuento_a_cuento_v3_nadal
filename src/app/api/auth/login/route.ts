@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createServerClient } from "@/lib/supabase/server";
 import { signToken, SESSION_COOKIE_NAME } from "@/lib/auth/jwt";
 import { hashCode } from "@/lib/auth/hash";
+import { isUiLang, LANG_COOKIE_NAME, langCookieOptions } from "@/lib/languages";
 import {
   clientIp,
   FAMILY_LOGIN_POLICY,
@@ -27,6 +28,8 @@ const LoginSchema = z.object({
       (v) => /^[A-ZÁÉÍÓÚÑ]+-[A-ZÁÉÍÓÚÑ]+-[A-ZÁÉÍÓÚÑ]+-\d{4}$/.test(v),
       { message: "Formato de código inválido" }
     ),
+  // Idioma elegido con las banderas de la página de acceso, si se tocó alguna
+  lang: z.string().refine(isUiLang).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -41,7 +44,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { code } = parsed.data;
+    const { code, lang } = parsed.data;
 
     // Límite de intentos por IP (solo cuentan los códigos bien escritos
     // que no existen; una errata de formato no suma).
@@ -76,25 +79,32 @@ export async function POST(request: NextRequest) {
 
     // 3. Find or create the profile (upsert by code_hash)
     let profileId: string;
+    // Idioma en el que se abrirá la aplicación
+    const cookieLang = request.cookies.get(LANG_COOKIE_NAME)?.value;
+    let uiLang: string = lang ?? (isUiLang(cookieLang) ? cookieLang : "es");
 
     const { data: existingProfile } = await supabase
       .from("profiles")
-      .select("id")
+      .select("id, lang_ui, lang_ui_chosen")
       .eq("code_hash", codeHash)
       .single();
 
     if (existingProfile) {
       profileId = existingProfile.id;
+      if (!lang && existingProfile.lang_ui_chosen) uiLang = existingProfile.lang_ui;
       // Update last_access
       await supabase
         .from("profiles")
-        .update({ last_access: new Date().toISOString() })
+        .update({
+          last_access: new Date().toISOString(),
+          ...(lang && { lang_ui: lang, lang_ui_chosen: true }),
+        })
         .eq("id", profileId);
     } else {
       // First time this code is used — create a new anonymous profile
       const { data: newProfile, error: insertError } = await supabase
         .from("profiles")
-        .insert({ code_hash: codeHash })
+        .insert({ code_hash: codeHash, lang_ui: uiLang, lang_ui_chosen: Boolean(lang) })
         .select("id")
         .single();
 
@@ -119,6 +129,7 @@ export async function POST(request: NextRequest) {
       maxAge: 60 * 60 * 24 * 30, // 30 days
       path: "/",
     });
+    response.cookies.set(LANG_COOKIE_NAME, uiLang, langCookieOptions());
 
     return response;
   } catch (error) {

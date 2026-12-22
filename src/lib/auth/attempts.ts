@@ -135,3 +135,11 @@ export const ADMIN_LOGIN_POLICY: AttemptPolicy = {
   windowMs: 15 * 60 * 1000,
   lockoutMs: 15 * 60 * 1000,
 };
+
+// Autorregistro de familias: altas por IP. Margen amplio por la wifi
+// compartida del hospital, pero frena la creación masiva de códigos.
+export const FAMILY_REGISTER_POLICY: AttemptPolicy = {
+  maxFailures: 30,
+  windowMs: 60 * 60 * 1000,
+  lockoutMs: 60 * 60 * 1000,
+};
