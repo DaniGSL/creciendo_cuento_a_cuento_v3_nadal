@@ -34,14 +34,14 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
     if (error) throw error;
 
-    // If deactivating, revoke active sessions for profiles linked to this code
-    if (!parsed.data.is_active) {
-      const codeHash = hashCode(code);
-      await supabase
-        .from("profiles")
-        .update({ is_active: false })
-        .eq("code_hash", codeHash);
-    }
+    // El perfil sigue al código: al desactivar se cortan sus sesiones abiertas
+    // y al reactivar vuelve a poder entrar y ver sus cuentos.
+    const { error: profileError } = await supabase
+      .from("profiles")
+      .update({ is_active: parsed.data.is_active })
+      .eq("code_hash", hashCode(code));
+
+    if (profileError) throw profileError;
 
     return NextResponse.json({ success: true });
   } catch (e) {
