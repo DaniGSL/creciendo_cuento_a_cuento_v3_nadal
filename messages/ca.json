@@ -276,7 +276,7 @@
     "cover_alt": "Il·lustració del conte",
     "cover_painting": "Estem pintant la il·lustració del conte…",
     "cover_redo_title": "Il·lustració",
-    "cover_redo_hint": "No convenç la imatge? Pots refer-la. Si vols, afegeix una petició breu (per exemple: «que només surti el gat»).",
+    "cover_redo_hint": "No convenç la imatge? Pots refer-la. Si vols, afegeix una petició breu (per exemple: «que només surti el gat»). Les imatges no inclouen persones.",
     "cover_redo_placeholder": "Petició per a la nova imatge (opcional)",
     "cover_redo_button": "Refer la imatge",
     "cover_redo_working": "Pintant la nova imatge… pot trigar fins a un minut.",

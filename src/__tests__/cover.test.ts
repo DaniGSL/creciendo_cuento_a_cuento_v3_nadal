@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { createRequire } from "module";
 import { resolve } from "path";
 import type { Story, StoryLanguage } from "@/types/database";
-import { COVER_RESTRICTIONS, COVER_STYLE, composeImagePrompt, scrubNames } from "@/lib/cover/prompt";
+import { COVER_RESTRICTIONS, COVER_STYLE, SCENE_SYSTEM_PROMPT, composeImagePrompt, scrubNames } from "@/lib/cover/prompt";
 import { CoverGenerationError, extractImage, generateImage } from "@/lib/cover/gemini";
 import { MAX_COVER_ATTEMPTS, STALE_PENDING_MS, canAttemptCover, isCoverPending } from "@/lib/cover/service";
 import { COVER_IMAGE_BOX, fitInBox } from "@/lib/pdf/xmas-theme";
@@ -21,11 +21,22 @@ describe("prompt de la portada", () => {
     ];
     const out = scrubNames("Lucía and LUCÍA PÉREZ hug Pérez; عمر waves to Аня and علی.", chars);
     expect(out).not.toMatch(/Lucía|LUCÍA|Pérez|PÉREZ|عمر|Аня|علی/);
-    expect(out).toContain("the character");
+    expect(out).not.toContain("the character");
   });
 
   it("no toca palabras que solo contienen el nombre", () => {
-    expect(scrubNames("Anabel smiles at Ana", [{ name: "Ana" }])).toBe("Anabel smiles at the character");
+    expect(scrubNames("Anabel smiles at Ana", [{ name: "Ana" }])).toBe("Anabel smiles at");
+  });
+
+  it("quita el posesivo y conserva el nombre común del animal", () => {
+    expect(scrubNames("Luna's red boat, near Luna, floats", [{ name: "Luna" }])).toBe("red boat, near, floats");
+    expect(scrubNames("Dragon rests: a friendly green dragon", [{ name: "Dragon" }])).toBe("rests: a friendly green dragon");
+    expect(scrubNames("a kite for lucía", [{ name: "lucía" }])).toBe("a kite for");
+  });
+
+  it("prohíbe personas en las dos instrucciones", () => {
+    expect(SCENE_SYSTEM_PROMPT).toMatch(/NO PEOPLE/);
+    expect(composeImagePrompt("a beach")).toMatch(/No people anywhere in the image/);
   });
 
   it("incluye estilo infantil y prohíbe texto en la imagen", () => {

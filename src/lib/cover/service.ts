@@ -14,7 +14,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { StoryCharacter } from "@/types/database";
 import { createServerClient } from "@/lib/supabase/server";
-import { composeImagePrompt, describeCoverScene } from "@/lib/cover/prompt";
+import { FALLBACK_SCENE, composeImagePrompt, describeCoverScene } from "@/lib/cover/prompt";
 import { generateImage, isCoverGenerationEnabled } from "@/lib/cover/gemini";
 import {
   MAX_COVER_ATTEMPTS,
@@ -105,12 +105,9 @@ export async function generateStoryCover(storyId: string): Promise<boolean> {
   if (!claimed) return false;
 
   try {
-    const outcome = await produceCover(supabase, storyId);
-    if (outcome === "unsafe") {
-      // No se puede ilustrar de forma segura: no se reintenta.
-      await setStatus(supabase, storyId, { cover_status: "failed", cover_attempts: MAX_COVER_ATTEMPTS });
-      return false;
-    }
+    // Si Claude no da una escena, se dibuja la de reserva: nunca "unsafe".
+    const outcome = await produceCover(supabase, storyId, { fallbackScene: FALLBACK_SCENE });
+    if (outcome === "unsafe") throw new Error("sin escena de portada");
     await setStatus(supabase, storyId, { cover_status: "ready", cover_path: outcome.path, cover_prompt: outcome.scene });
     return true;
   } catch (e) {
@@ -130,14 +127,14 @@ function isRetriable(e: unknown): boolean {
 
 /**
  * Escena (Haiku) → imagen (Gemini) → bucket. Devuelve la ruta guardada, o
- * "unsafe" si el cuento (o la petición) no se puede ilustrar de forma segura.
+ * "unsafe" si Claude no da una escena y no se ha indicado una de reserva.
  * Lanza si falla la generación o la subida. Cada imagen va a una ruta nueva
  * para que el navegador nunca muestre la anterior desde caché.
  */
 async function produceCover(
   supabase: SupabaseClient,
   storyId: string,
-  request?: string
+  { request, fallbackScene }: { request?: string; fallbackScene?: string }
 ): Promise<{ path: string; scene: string } | "unsafe"> {
   const { data: story, error } = await supabase
     .from("stories")
@@ -146,12 +143,14 @@ async function produceCover(
     .single();
   if (error || !story) throw error ?? new Error("cuento no encontrado");
 
-  const scene = await describeCoverScene({
+  const described = await describeCoverScene({
     title: story.title,
     content: story.content,
     characters: Array.isArray(story.characters) ? story.characters : [],
     request,
   });
+  if (!described) console.warn(`cover: Claude no dio escena para el cuento ${storyId}`);
+  const scene = described ?? fallbackScene;
   if (!scene) return "unsafe";
 
   const image = await generateImage(composeImagePrompt(scene));
@@ -231,7 +230,7 @@ export async function regenerateStoryCover(
   const restore = previous ? { cover_status: "ready" } : { cover_status: "failed" };
 
   try {
-    const outcome = await produceCover(supabase, storyId, request);
+    const outcome = await produceCover(supabase, storyId, { request });
     if (outcome === "unsafe") {
       await setStatus(supabase, storyId, restore);
       return { ok: false, reason: "unsafe", remaining };

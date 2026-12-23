@@ -276,7 +276,7 @@
     "cover_alt": "Ilustración del cuento",
     "cover_painting": "Estamos pintando la ilustración del cuento…",
     "cover_redo_title": "Ilustración",
-    "cover_redo_hint": "¿No convence la imagen? Puedes rehacerla. Si quieres, añade una petición breve (por ejemplo: «que solo salga el gato»).",
+    "cover_redo_hint": "¿No convence la imagen? Puedes rehacerla. Si quieres, añade una petición breve (por ejemplo: «que solo salga el gato»). Las imágenes no incluyen personas.",
     "cover_redo_placeholder": "Petición para la nueva imagen (opcional)",
     "cover_redo_button": "Rehacer imagen",
     "cover_redo_working": "Pintando la nueva imagen… puede tardar hasta un minuto.",
