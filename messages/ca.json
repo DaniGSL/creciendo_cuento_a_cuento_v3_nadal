@@ -397,5 +397,20 @@
     "no": "No",
     "reviewed_count": "{done} de {total} revisions fetes",
     "rating_avg": "Mitjana {avg} de 5 ({count} valoracions)"
+  },
+  "clinical": {
+    "open": "Aprovar amb clau clínica",
+    "intro": "Només per a contes que l'equip ja ha revisat. Es desarà exactament aquest text i l'aprovació quedarà registrada.",
+    "confirm": "He llegit el text complet i confirmo que medicina i psicologia l'han revisat.",
+    "justification_label": "Per què s'aprova",
+    "justification_placeholder": "Sense dades del pacient. Ex.: conte sobre el dol revisat per psicologia.",
+    "key_label": "Clau clínica",
+    "submit": "Aprovar i desar",
+    "saving": "S'està desant…",
+    "wrong_key": "Clau clínica incorrecta.",
+    "locked_out": "Massa intents. Torna-ho a provar d'aquí a {minutes} min.",
+    "expired": "El permís ha caducat i no s'ha desat. Copia el text si el necessites, entra de nou al mode professional i torna-ho a provar.",
+    "error": "No s'ha pogut desar. Torna-ho a provar.",
+    "saved": "Conte desat amb la clau clínica."
   }
 }

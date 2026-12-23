@@ -11,6 +11,7 @@ vi.mock("next/server", async (original) => ({
   after: () => {},
 }));
 vi.mock("@/lib/auth/session", () => ({ requireSession: async () => ({ profileId: "familia" }) }));
+vi.mock("@/lib/auth/editor", () => ({ hasEditorAccess: async () => false }));
 vi.mock("@/lib/claude/reviewer", () => ({
   reviewStory: async () => ({ apto: true }),
   summarizeStory: async () => "resumen",

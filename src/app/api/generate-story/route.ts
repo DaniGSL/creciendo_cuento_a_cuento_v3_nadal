@@ -12,13 +12,12 @@ import {
   buildUserPrompt,
   type SagaContext,
 } from "@/lib/claude/prompts";
-import { reviewStory, summarizeStory } from "@/lib/claude/reviewer";
+import { reviewStory, type ReviewResult } from "@/lib/claude/reviewer";
 import { generateStoryCover } from "@/lib/cover/service";
 import { isCoverGenerationEnabled } from "@/lib/cover/gemini";
-import {
-  wordCountToReadingTime,
-  countWords,
-} from "@/lib/utils/reading-level";
+import { hasEditorAccess } from "@/lib/auth/editor";
+import { clinicalPermit } from "@/lib/auth/clinical";
+import { insertStory, type NewStory } from "@/lib/story/save";
 import type { StoryCharacter, StoryGenre, StoryLanguage } from "@/types/database";
 import { SAGAS_ENABLED } from "@/lib/features";
 
@@ -222,6 +221,7 @@ export async function POST(request: NextRequest) {
   });
 
   const anthropic = getAnthropicClient();
+  const isProfessional = await hasEditorAccess(session.profileId);
 
   // Imagen de portada: se genera en segundo plano cuando el cuento ya está
   // guardado y la respuesta ha terminado, así la familia no espera. Si falla,
@@ -289,7 +289,7 @@ export async function POST(request: NextRequest) {
         // ── Generación + revisión de seguridad (máx. 2 intentos) ────────
         let title = "";
         let content = "";
-        let approved = false;
+        let review: ReviewResult = { apto: false };
 
         for (let attempt = 1; attempt <= 2; attempt++) {
           const fullText = await generateOnce();
@@ -313,12 +313,9 @@ export async function POST(request: NextRequest) {
           }
 
           send(sseEvent({ status: "reviewing" }));
-          const review = await reviewStory({ title, content });
+          review = await reviewStory({ title, content });
 
-          if (review.apto) {
-            approved = true;
-            break;
-          }
+          if (review.apto) break;
 
           console.warn(
             `Story rejected by reviewer (attempt ${attempt}):`,
@@ -329,11 +326,37 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        if (!approved) {
+        const newStory: NewStory = {
+          profile_id: session.profileId,
+          title,
+          content,
+          genre: genre as StoryGenre,
+          language,
+          reading_level: readingLevel,
+          characters: characters as StoryCharacter[],
+          saga_id: sagaId,
+          chapter_number: chapterNumber,
+        };
+
+        if (!review.apto) {
+          // Solo en modo profesional se envía el texto rechazado, con el
+          // permiso para aprobarlo con la clave clínica. Las familias reciben
+          // únicamente el aviso.
+          const permit = isProfessional
+            ? await clinicalPermit(session.profileId, review, {
+                kind: "generate",
+                id: crypto.randomUUID(),
+                story: newStory,
+                firstChapterId: firstChapterNeedsBackfill,
+              })
+            : null;
           send(
             sseEvent({
               error:
                 "No hemos podido generar un cuento que cumpla nuestras normas de contenido infantil. Prueba a cambiar las indicaciones.",
+              ...(permit
+                ? { rejection: { title, content, motivo: review.motivo ?? null, permit } }
+                : {}),
             })
           );
           close();
@@ -342,33 +365,10 @@ export async function POST(request: NextRequest) {
 
         send(sseEvent({ status: "finalizing" }));
 
-        // ── Resumen para sagas/biblioteca (no bloqueante si falla) ──────
-        const summary = await summarizeStory({ title, content, language });
-
-        const actualWordCount = countWords(content);
-        const actualReadingTime = Math.max(
-          wordCountToReadingTime(readingLevel, actualWordCount),
-          1
-        );
-
-        const { data: story, error: dbError } = await supabase
-          .from("stories")
-          .insert({
-            ...(storyId ? { id: storyId } : {}),
-            profile_id: session.profileId,
-            title,
-            content,
-            genre: genre as StoryGenre,
-            language,
-            reading_level: readingLevel,
-            reading_time: actualReadingTime,
-            characters: characters as StoryCharacter[],
-            saga_id: sagaId,
-            chapter_number: chapterNumber,
-            summary,
-          })
-          .select()
-          .single();
+        const { data: story, error: dbError } = await insertStory(supabase, newStory, {
+          id: storyId,
+          firstChapterId: firstChapterNeedsBackfill,
+        });
 
         // Dos peticiones del mismo intento a la vez: gana la primera guardada.
         if (dbError?.code === "23505" && storyId && (await findOwnStory(storyId))) {
@@ -382,15 +382,6 @@ export async function POST(request: NextRequest) {
           send(sseEvent({ error: "Error al guardar el cuento" }));
           close();
           return;
-        }
-
-        // El capítulo 1 de una saga recién iniciada se marca como tal.
-        if (sagaId && firstChapterNeedsBackfill) {
-          await supabase
-            .from("stories")
-            .update({ saga_id: sagaId, chapter_number: 1 })
-            .eq("id", firstChapterNeedsBackfill)
-            .eq("profile_id", session.profileId);
         }
 
         resolveCoverJob(story.id);

@@ -397,5 +397,20 @@
     "no": "Non",
     "reviewed_count": "{done} de {total} revisións feitas",
     "rating_avg": "Media {avg} de 5 ({count} valoracións)"
+  },
+  "clinical": {
+    "open": "Aprobar con clave clínica",
+    "intro": "Só para contos que o equipo xa revisou. Gardarase exactamente este texto e a aprobación quedará rexistrada.",
+    "confirm": "Lin o texto completo e confirmo que medicina e psicoloxía o revisaron.",
+    "justification_label": "Por que se aproba",
+    "justification_placeholder": "Sen datos do paciente. Ex.: conto sobre o dó revisado por psicoloxía.",
+    "key_label": "Clave clínica",
+    "submit": "Aprobar e gardar",
+    "saving": "Gardando…",
+    "wrong_key": "Clave clínica incorrecta.",
+    "locked_out": "Demasiados intentos. Téntao de novo dentro de {minutes} min.",
+    "expired": "O permiso caducou e non se gardou. Copia o texto se o necesitas, entra de novo no modo profesional e téntao outra vez.",
+    "error": "Non se puido gardar. Téntao de novo.",
+    "saved": "Conto gardado coa clave clínica."
   }
 }

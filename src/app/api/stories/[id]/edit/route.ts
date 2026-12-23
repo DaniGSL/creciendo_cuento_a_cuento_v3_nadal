@@ -3,8 +3,9 @@ import { z } from "zod";
 import { createServerClient } from "@/lib/supabase/server";
 import { requireSession } from "@/lib/auth/session";
 import { hasEditorAccess } from "@/lib/auth/editor";
-import { reviewStory, summarizeStory } from "@/lib/claude/reviewer";
-import { countWords, wordCountToReadingTime } from "@/lib/utils/reading-level";
+import { clinicalPermit } from "@/lib/auth/clinical";
+import { reviewStory } from "@/lib/claude/reviewer";
+import { updateStoryText } from "@/lib/story/save";
 import type { Story } from "@/types/database";
 
 export const maxDuration = 60;
@@ -21,7 +22,8 @@ type RouteContext = { params: Promise<{ id: string }> };
  * Requiere la cookie de edición (contraseña de profesionales) y vuelve a
  * pasar el cuento por el revisor de seguridad. Si el revisor no lo aprueba
  * (o no está disponible), NO se guarda nada y se devuelve el motivo, para
- * que la familia nunca vea un texto que no haya superado la revisión.
+ * que la familia nunca vea un texto que no haya superado la revisión. Con el
+ * motivo va el permiso para aprobar ese texto con la clave clínica.
  */
 export async function PUT(request: NextRequest, { params }: RouteContext) {
   try {
@@ -60,33 +62,18 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
     const review = await reviewStory({ title, content });
     if (!review.apto) {
       console.warn(`Edited story ${id} rejected by reviewer:`, review.motivo);
+      const permit = await clinicalPermit(session.profileId, review, {
+        kind: "edit",
+        id: story.id,
+        story: { title, content },
+      });
       return NextResponse.json(
-        { error: "review_failed", motivo: review.motivo ?? null },
+        { error: "review_failed", motivo: review.motivo ?? null, permit },
         { status: 422 }
       );
     }
 
-    const contentChanged = content !== story.content;
-    const summary = contentChanged
-      ? (await summarizeStory({ title, content, language: story.language })) ??
-        story.summary
-      : story.summary;
-
-    const readingTime = Math.max(
-      wordCountToReadingTime(story.reading_level, countWords(content)),
-      1
-    );
-
-    const { data: updated, error } = await supabase
-      .from("stories")
-      .update({ title, content, summary, reading_time: readingTime })
-      .eq("id", id)
-      .eq("profile_id", session.profileId)
-      .select()
-      .single();
-
-    if (error || !updated) throw error ?? new Error("Update returned no row");
-
+    const updated = await updateStoryText(supabase, story, { title, content });
     return NextResponse.json({ story: updated });
   } catch (e) {
     if (e instanceof Response) return e;

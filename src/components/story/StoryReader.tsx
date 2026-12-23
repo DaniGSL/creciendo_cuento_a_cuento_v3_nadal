@@ -45,13 +45,14 @@ export default function StoryReader({
 }: StoryReaderProps) {
   const router = useRouter();
   const tStory = useTranslations("story");
+  const tClinical = useTranslations("clinical");
   const tGen = useTranslations("generate");
 
   // ── Edición para profesionales ───────────────────────────────────────
   const [story, setStory] = useState<Story>(initialStory);
   const [editorAccess, setEditorAccess] = useState(editorUnlocked);
   const [editing, setEditing] = useState(false);
-  const [savedNotice, setSavedNotice] = useState(false);
+  const [savedNotice, setSavedNotice] = useState<"reviewed" | "clinical" | null>(null);
 
   const [isFavorite, setIsFavorite] = useState(story.is_favorite);
   const [rating, setRating] = useState<number | null>(story.rating);
@@ -203,10 +204,10 @@ export default function StoryReader({
             story={story}
             isRtl={isRtl}
             onCancel={() => setEditing(false)}
-            onSaved={(updated) => {
+            onSaved={(updated, clinical) => {
               setStory(updated);
               setEditing(false);
-              setSavedNotice(true);
+              setSavedNotice(clinical ? "clinical" : "reviewed");
               router.refresh();
             }}
             onEditorExpired={() => setEditorAccess(false)}
@@ -284,7 +285,7 @@ export default function StoryReader({
             className="mx-6 mb-4 rounded-xl px-4 py-2.5 text-sm"
             style={{ background: "rgba(95,167,119,0.12)", color: "#2F6B43" }}
           >
-            {tStory("edit_saved")}
+            {savedNotice === "clinical" ? tClinical("saved") : tStory("edit_saved")}
           </p>
         )}
 
@@ -363,7 +364,7 @@ export default function StoryReader({
           unlocked={editorAccess}
           onUnlocked={() => setEditorAccess(true)}
           onStartEdit={() => {
-            setSavedNotice(false);
+            setSavedNotice(null);
             setEditing(true);
           }}
           onLocked={() => setEditorAccess(false)}

@@ -35,6 +35,7 @@ Todas son solo de servidor (en Vercel o en `.env.local`):
 | `LABEL_ENCRYPTION_KEY` | Cifrado de etiquetas de admin y datos de pacientes (64 caracteres hex) |
 | `ADMIN_SECRET_CODE` | Código del panel `/admin` |
 | `PROFESSIONAL_EDIT_PASSWORD` | Contraseña del modo profesional |
+| `CLINICAL_APPROVAL_KEY` | Opcional: clave clínica para guardar un cuento rechazado por el revisor. Debe ser distinta de la anterior; sin ella, la opción no aparece |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `PRINT_EMAIL` | Envío del PDF a imprimir |
 | `GEMINI_API_KEY` | Portada del PDF (sin ella, el PDF sale sin imagen) |
 | `GEMINI_IMAGE_MODEL` | Opcional: modelo de imagen (por defecto `gemini-3.1-flash-image`) |
@@ -42,7 +43,7 @@ Todas son solo de servidor (en Vercel o en `.env.local`):
 
 ## Base de datos
 
-Las migraciones están en `src/supabase/migrations` (001–011) y se aplican en orden. Todas las tablas tienen RLS activada y sin acceso público: solo el servidor, con la clave de servicio, puede leerlas.
+Las migraciones están en `src/supabase/migrations` (001–012) y se aplican en orden. Todas las tablas tienen RLS activada y sin acceso público: solo el servidor, con la clave de servicio, puede leerlas.
 
 ## Cómo funciona
 
@@ -51,4 +52,5 @@ Las migraciones están en `src/supabase/migrations` (001–011) y se aplican en 
 - **Portada.** Tras guardar el cuento se genera en segundo plano (`after()`). Haiku convierte el cuento en una escena sin nombres (el cuento no se envía a Google) y Gemini la dibuja. Se guarda en el bucket privado `story-covers`, con un máximo de 2 intentos.
 - **PDF.** Se genera en el navegador: con pdfmake para los idiomas que se leen de izquierda a derecha, y con html2canvas + jsPDF para árabe y urdu.
 - **Profesionales** (`/profesionales`, enlace al final de Perfil). Con la contraseña de profesionales (cookie de 1 hora) se pueden editar cuentos, que vuelven a pasar por el revisor, y llevar la lista de pacientes por cama. Solo se guardan la cama y el nombre de pila, cifrados.
-- **Admin** (`/admin`). Códigos de acceso, perfiles, biblioteca y estadísticas.
+- **Clave clínica.** El revisor actúa siempre. Si rechaza un cuento en modo profesional (al generar o al editar), se puede guardar ese texto exacto con `CLINICAL_APPROVAL_KEY`, confirmando que medicina y psicología lo han revisado y anotando el porqué. El servidor firma un permiso de 1 hora con el texto rechazado y solo guarda lo que contiene; cualquier cambio posterior vuelve a pasar por el revisor. 5 intentos fallidos cada 15 minutos. No se ofrece si el revisor no responde.
+- **Admin** (`/admin`). Códigos de acceso, perfiles, biblioteca, estadísticas y registro de aprobaciones con clave clínica.

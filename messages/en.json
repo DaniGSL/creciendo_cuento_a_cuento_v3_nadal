@@ -397,5 +397,20 @@
     "no": "No",
     "reviewed_count": "{done} of {total} reviews done",
     "rating_avg": "Average {avg} out of 5 ({count} ratings)"
+  },
+  "clinical": {
+    "open": "Approve with clinical key",
+    "intro": "Only for stories the team has already reviewed. Exactly this text will be saved and the approval will be recorded.",
+    "confirm": "I have read the full text and confirm that the medical and psychology teams have reviewed it.",
+    "justification_label": "Why it is approved",
+    "justification_placeholder": "No patient details. E.g. story about grief reviewed by psychology.",
+    "key_label": "Clinical key",
+    "submit": "Approve and save",
+    "saving": "Saving…",
+    "wrong_key": "Incorrect clinical key.",
+    "locked_out": "Too many attempts. Try again in {minutes} min.",
+    "expired": "The permission has expired and the story was not saved. Copy the text if you need it, enter professional mode again and retry.",
+    "error": "It could not be saved. Try again.",
+    "saved": "Story saved with the clinical key."
   }
 }

@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/admin/codigos",    label: "Códigos" },
   { href: "/admin/perfiles",   label: "Perfiles" },
   { href: "/admin/biblioteca", label: "Biblioteca" },
+  { href: "/admin/aprobaciones", label: "Aprobaciones" },
 ];
 
 export default function AdminHeader() {
