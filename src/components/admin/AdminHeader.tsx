@@ -41,11 +41,11 @@ export default function AdminHeader() {
         <span className="text-white font-semibold text-sm flex items-center gap-2 flex-shrink-0">
           <span className="text-lg">📋</span>
           <span className="hidden sm:inline opacity-75">Admin ·</span>
-          <span>Creciendo Cuento a Cuento</span>
+          <span className="hidden md:inline">Creciendo Cuento a Cuento</span>
         </span>
 
         {/* Nav */}
-        <nav className="flex items-center gap-1 flex-1">
+        <nav className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto">
           {NAV_ITEMS.map((item) => {
             const isActive =
               item.href === "/admin"

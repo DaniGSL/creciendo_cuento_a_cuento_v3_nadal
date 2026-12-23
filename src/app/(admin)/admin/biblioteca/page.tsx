@@ -49,7 +49,7 @@ const LEVEL_LABELS: Record<string, string> = {
 };
 
 const LANGUAGES = [
-  "español","catalán","gallego","inglés","francés","holandés","alemán","árabe","urdu",
+  "español","catalán","gallego","inglés","francés","portugués","holandés","alemán","árabe","urdu","ruso",
 ];
 
 const GENRES = [

@@ -14,6 +14,7 @@ import { encryptLabel } from "@/lib/auth/hash";
 import { isCoverGenerationEnabled } from "@/lib/cover/gemini";
 import { generateStoryCover } from "@/lib/cover/service";
 import { errorResponse, requireProfessional } from "@/lib/professionals/server";
+import { markFailureApproved } from "@/lib/story/failures";
 import { insertStory, updateStoryText } from "@/lib/story/save";
 import { createServerClient } from "@/lib/supabase/server";
 import type { Story } from "@/types/database";
@@ -109,6 +110,7 @@ async function approve(
     return saved.data;
   });
   after(async () => {
+    await markFailureApproved(supabase, draft.id);
     if (isCoverGenerationEnabled()) await generateStoryCover(story.id);
   });
   return story;
