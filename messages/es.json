@@ -397,5 +397,20 @@
     "no": "No",
     "reviewed_count": "{done} de {total} revisiones hechas",
     "rating_avg": "Media {avg} de 5 ({count} valoraciones)"
+  },
+  "clinical": {
+    "open": "Aprobar con clave clínica",
+    "intro": "Solo para cuentos que ya ha revisado el equipo. Se guardará exactamente este texto y la aprobación quedará registrada.",
+    "confirm": "He leído el texto completo y confirmo que medicina y psicología lo han revisado.",
+    "justification_label": "Por qué se aprueba",
+    "justification_placeholder": "Sin datos del paciente. Ej.: cuento sobre el duelo revisado por psicología.",
+    "key_label": "Clave clínica",
+    "submit": "Aprobar y guardar",
+    "saving": "Guardando…",
+    "wrong_key": "Clave clínica incorrecta.",
+    "locked_out": "Demasiados intentos. Vuelve a intentarlo dentro de {minutes} min.",
+    "expired": "El permiso ha caducado y no se ha guardado. Copia el texto si lo necesitas, entra de nuevo en el modo profesional y vuelve a intentarlo.",
+    "error": "No se ha podido guardar. Inténtalo de nuevo.",
+    "saved": "Cuento guardado con la clave clínica."
   }
 }

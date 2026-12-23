@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Story } from "@/types/database";
+import ClinicalApproval, { type Rejection } from "@/components/story/ClinicalApproval";
 import StoryCover from "@/components/story/StoryCover";
 import {
   MAX_COVER_REQUEST_LENGTH,
@@ -317,7 +318,8 @@ interface EditFormProps {
   story: Story;
   isRtl: boolean;
   onCancel: () => void;
-  onSaved: (story: Story) => void;
+  /** `clinical`: guardado con la clave clínica, no por el revisor. */
+  onSaved: (story: Story, clinical: boolean) => void;
   onEditorExpired: () => void;
   /** La ilustración se ha rehecho: nuevo número de intentos usados. */
   onCoverChanged: (attempts: number) => void;
@@ -337,6 +339,7 @@ export function StoryEditForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reason, setReason] = useState<string | null>(null);
+  const [rejection, setRejection] = useState<Rejection | null>(null);
 
   const dir = isRtl ? "rtl" : "ltr";
 
@@ -345,6 +348,7 @@ export function StoryEditForm({
     setSaving(true);
     setError(null);
     setReason(null);
+    setRejection(null);
     try {
       const res = await fetch(`/api/stories/${story.id}/edit`, {
         method: "PUT",
@@ -353,12 +357,15 @@ export function StoryEditForm({
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.story) {
-        onSaved(data.story as Story);
+        onSaved(data.story as Story, false);
         return;
       }
       if (res.status === 422) {
         setError(t("edit_rejected"));
         if (data.motivo) setReason(data.motivo);
+        if (data.permit) {
+          setRejection({ title, content, motivo: data.motivo ?? null, permit: data.permit });
+        }
       } else if (res.status === 403) {
         setError(t("edit_session_expired"));
         onEditorExpired();
@@ -429,6 +436,15 @@ export function StoryEditForm({
             </p>
           )}
         </div>
+      )}
+
+      {/* Si se cambia el texto, tiene que volver a pasar por el revisor */}
+      {rejection && rejection.title === title && rejection.content === content && (
+        <ClinicalApproval
+          key={rejection.permit}
+          rejection={rejection}
+          onApproved={(saved) => onSaved(saved, true)}
+        />
       )}
 
       <div className="flex gap-2 justify-end">

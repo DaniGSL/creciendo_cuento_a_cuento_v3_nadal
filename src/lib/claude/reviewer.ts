@@ -55,6 +55,8 @@ Responde ÚNICAMENTE con un objeto JSON, sin markdown ni texto adicional:
 export interface ReviewResult {
   apto: boolean;
   motivo?: string;
+  /** El revisor no ha respondido: el texto no se ha llegado a revisar. */
+  unavailable?: boolean;
 }
 
 const REVIEW_MAX_ATTEMPTS = 3;
@@ -114,6 +116,7 @@ export async function reviewStory(params: {
   return {
     apto: false,
     motivo: "El revisor de seguridad de contenido no está disponible",
+    unavailable: true,
   };
 }
 

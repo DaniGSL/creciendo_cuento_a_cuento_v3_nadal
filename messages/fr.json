@@ -397,5 +397,20 @@
     "no": "Non",
     "reviewed_count": "{done} relectures sur {total}",
     "rating_avg": "Moyenne {avg} sur 5 ({count} évaluations)"
+  },
+  "clinical": {
+    "open": "Approuver avec la clé clinique",
+    "intro": "Uniquement pour les contes déjà relus par l'équipe. Ce texte exact sera enregistré et l'approbation sera consignée.",
+    "confirm": "J'ai lu le texte en entier et je confirme que les équipes de médecine et de psychologie l'ont relu.",
+    "justification_label": "Pourquoi il est approuvé",
+    "justification_placeholder": "Sans données du patient. Ex. : conte sur le deuil relu par la psychologie.",
+    "key_label": "Clé clinique",
+    "submit": "Approuver et enregistrer",
+    "saving": "Enregistrement…",
+    "wrong_key": "Clé clinique incorrecte.",
+    "locked_out": "Trop de tentatives. Réessaie dans {minutes} min.",
+    "expired": "L'autorisation a expiré et rien n'a été enregistré. Copie le texte si besoin, rouvre le mode professionnel et réessaie.",
+    "error": "Impossible d'enregistrer. Réessaie.",
+    "saved": "Conte enregistré avec la clé clinique."
   }
 }

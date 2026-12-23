@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { Story, StoryCharacter, StoryGenre, StoryLanguage, ReadingLevel } from "@/types/database";
 import CharacterManager from "@/components/character/CharacterManager";
 import GenreCard from "./GenreCard";
+import ClinicalApproval, { type Rejection } from "./ClinicalApproval";
 import TioDeNadal from "@/components/xmas/TioDeNadal";
 import StepGarland from "@/components/xmas/StepGarland";
 import { GENRES, GENRE_KEY_MAP } from "@/lib/utils/genre";
@@ -21,6 +22,7 @@ import { SAGAS_ENABLED } from "@/lib/features";
 import {
   ConnectionLostError,
   SERVER_DEADLINE_MS,
+  StoryRejectedError,
   clearPending,
   loadPending,
   requestStory,
@@ -87,6 +89,7 @@ export default function StoryForm({
 }) {
   const router = useRouter();
   const t = useTranslations("generate");
+  const tStory = useTranslations("story");
   const [step, setStep] = useState<Step>(1);
   const [form, setForm] = useState<FormState>({
     selectedCharacters: [],
@@ -103,6 +106,7 @@ export default function StoryForm({
   const [genStatus, setGenStatus] = useState<GenStatus>("writing");
   const [readyStoryId, setReadyStoryId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rejection, setRejection] = useState<Rejection | null>(null);
 
   // ── Sagas: cuentos que se pueden continuar ──────────────────────────
   const [allStories, setAllStories] = useState<SagaCandidate[]>([]);
@@ -195,6 +199,7 @@ export default function StoryForm({
     setReadyStoryId(null);
     setGenStatus("writing");
     setError(null);
+    setRejection(null);
 
     const payload = {
       characters: sagaOrigin ? sagaOrigin.characters : form.selectedCharacters,
@@ -223,6 +228,7 @@ export default function StoryForm({
       } else {
         clearPending(pending.id);
         setError(e instanceof Error ? e.message : "Error desconocido");
+        if (e instanceof StoryRejectedError) setRejection(e.rejection);
       }
       setIsGenerating(false);
     }
@@ -611,6 +617,21 @@ export default function StoryForm({
               <p className="text-sm text-danger text-center bg-red-50 rounded-lg p-3">
                 {error}
               </p>
+            )}
+            {rejection && (
+              <div className="space-y-3">
+                {rejection.motivo && (
+                  <p className="text-sm text-text-secondary">
+                    {/* FSI…PDI aísla el motivo (en español) dentro de textos RTL */}
+                    {tStory("edit_rejected_reason", { reason: `\u2068${rejection.motivo}\u2069` })}
+                  </p>
+                )}
+                <ClinicalApproval
+                  key={rejection.permit}
+                  rejection={rejection}
+                  onApproved={(story) => router.push(`/cuento/${story.id}`)}
+                />
+              </div>
             )}
 
             {/* Generate button */}

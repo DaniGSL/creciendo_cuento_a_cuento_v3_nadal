@@ -7,6 +7,8 @@
  * aparece, y repetir la petición con el mismo id nunca crea un segundo cuento.
  */
 
+import type { Rejection } from "@/components/story/ClinicalApproval";
+
 export type GenStatus =
   | "writing"
   | "reviewing"
@@ -21,6 +23,13 @@ export interface PendingStory {
 
 /** Se perdió la conexión y no se sabe si el cuento llegó a guardarse. */
 export class ConnectionLostError extends Error {}
+
+/** El revisor lo ha rechazado y, en modo profesional, se puede aprobar. */
+export class StoryRejectedError extends Error {
+  constructor(message: string, readonly rejection: Rejection) {
+    super(message);
+  }
+}
 
 /** Vida máxima de la petición en el servidor (maxDuration = 300 s) más margen. */
 export const SERVER_DEADLINE_MS = 315_000;
@@ -154,7 +163,11 @@ export async function requestStory(
           done?: boolean;
           id?: string;
           error?: string;
+          rejection?: Rejection;
         };
+        if (event.error && event.rejection) {
+          throw new StoryRejectedError(event.error, event.rejection);
+        }
         if (event.error) throw new Error(event.error);
         if (event.status) onStatus(event.status);
         if (event.done && event.id) return event.id;

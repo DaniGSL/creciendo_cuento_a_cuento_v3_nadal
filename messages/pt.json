@@ -397,5 +397,20 @@
     "no": "Não",
     "reviewed_count": "{done} de {total} revisões feitas",
     "rating_avg": "Média {avg} de 5 ({count} avaliações)"
+  },
+  "clinical": {
+    "open": "Aprovar com chave clínica",
+    "intro": "Só para contos que a equipa já reviu. Será guardado exatamente este texto e a aprovação ficará registada.",
+    "confirm": "Li o texto completo e confirmo que medicina e psicologia o reviram.",
+    "justification_label": "Porque se aprova",
+    "justification_placeholder": "Sem dados do paciente. Ex.: conto sobre o luto revisto pela psicologia.",
+    "key_label": "Chave clínica",
+    "submit": "Aprovar e guardar",
+    "saving": "A guardar…",
+    "wrong_key": "Chave clínica incorreta.",
+    "locked_out": "Demasiadas tentativas. Tenta novamente dentro de {minutes} min.",
+    "expired": "A autorização expirou e o conto não foi guardado. Copia o texto se precisares, entra de novo no modo profissional e tenta outra vez.",
+    "error": "Não foi possível guardar. Tenta novamente.",
+    "saved": "Conto guardado com a chave clínica."
   }
 }
