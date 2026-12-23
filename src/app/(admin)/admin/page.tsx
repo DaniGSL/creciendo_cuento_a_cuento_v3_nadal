@@ -12,6 +12,7 @@ interface DurationStat { minutes: number;  count: number; avgRating: number | nu
 interface WeekStat     { week: string;     count: number }
 
 interface Stats {
+  covers: { calm: number; noScene: number; otherFailed: number } | null;
   codes: { total: number; active: number; inactive: number };
   profiles: number;
   stories: number;
@@ -222,6 +223,26 @@ export default function AdminDashboard() {
               sub={stats.ratedCount > 0 ? `${stats.ratedCount} valorados` : "Sin valoraciones"}
               color="#D97706" />
           </div>
+        )}
+
+        {/* ── Covers ── */}
+        {!loading && stats?.covers && (
+          <section className="space-y-3">
+            <div>
+              <h2 className="text-sm font-semibold text-gray-700">Portadas</h2>
+              <p className="text-xs text-gray-500">
+                Según la portada actual de cada cuento. Los cuentos borrados no cuentan.
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-3 gap-4">
+              <StatCard label="Paisaje tranquilo" value={stats.covers.calm}
+                sub="Claude evitó un tema delicado o dudó" />
+              <StatCard label="Sin portada: sin escena" value={stats.covers.noScene}
+                sub="Claude no describió ninguna imagen" />
+              <StatCard label="Sin portada: otro motivo" value={stats.covers.otherFailed}
+                sub="Por ejemplo, falló el servicio de imágenes" />
+            </div>
+          </section>
         )}
 
         {/* ── Charts ── */}

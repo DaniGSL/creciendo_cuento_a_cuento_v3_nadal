@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/admin";
+import { getCoverStats } from "@/lib/admin/cover-stats";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -123,6 +124,12 @@ export async function GET(request: NextRequest) {
     const codesRes = await supabase.from("access_codes").select("is_active");
     const codes = codesRes.data ?? [];
 
+    // Si falla este recuento, el resto del panel se muestra igual
+    const covers = await getCoverStats(supabase, { from, to, lang }).catch((e) => {
+      console.error("GET /api/admin/stats covers error:", e);
+      return null;
+    });
+
     if (!hasFilter) {
       // ── Fast path: use SQL views ──────────────────────────────────────────
       const [
@@ -156,6 +163,7 @@ export async function GET(request: NextRequest) {
       const toRating = (rsum: number, rn: number) => rn > 0 ? round1(rsum / rn) : null;
 
       return NextResponse.json({
+        covers,
         codes: {
           total:    codes.length,
           active:   codes.filter((c) => c.is_active).length,
@@ -206,6 +214,7 @@ export async function GET(request: NextRequest) {
     const agg = aggregateStories(stories ?? []);
 
     return NextResponse.json({
+      covers,
       codes: {
         total:    codes.length,
         active:   codes.filter((c) => c.is_active).length,

@@ -276,7 +276,7 @@
     "cover_alt": "Story illustration",
     "cover_painting": "We're painting the story's illustration…",
     "cover_redo_title": "Illustration",
-    "cover_redo_hint": "Not happy with the picture? You can redo it. If you like, add a short request (for example: \"only the cat\").",
+    "cover_redo_hint": "Not happy with the picture? You can redo it. If you like, add a short request (for example: \"only the cat\"). Pictures do not include people.",
     "cover_redo_placeholder": "Request for the new picture (optional)",
     "cover_redo_button": "Redo picture",
     "cover_redo_working": "Painting the new picture… this can take up to a minute.",

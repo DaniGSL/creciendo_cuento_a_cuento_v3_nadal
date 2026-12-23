@@ -276,7 +276,7 @@
     "cover_alt": "Illustration du conte",
     "cover_painting": "Nous peignons l'illustration du conte…",
     "cover_redo_title": "Illustration",
-    "cover_redo_hint": "L'image ne convient pas ? Vous pouvez la refaire. Si vous voulez, ajoutez une courte demande (par exemple : « seulement le chat »).",
+    "cover_redo_hint": "L'image ne convient pas ? Vous pouvez la refaire. Si vous voulez, ajoutez une courte demande (par exemple : « seulement le chat »). Les images ne montrent pas de personnes.",
     "cover_redo_placeholder": "Demande pour la nouvelle image (facultatif)",
     "cover_redo_button": "Refaire l'image",
     "cover_redo_working": "Nous peignons la nouvelle image… cela peut prendre jusqu'à une minute.",

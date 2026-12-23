@@ -14,7 +14,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { StoryCharacter } from "@/types/database";
 import { createServerClient } from "@/lib/supabase/server";
-import { composeImagePrompt, describeCoverScene } from "@/lib/cover/prompt";
+import { CALM_PREFIX, CALM_REQUEST, composeImagePrompt, describeCoverScene } from "@/lib/cover/prompt";
 import { generateImage, isCoverGenerationEnabled } from "@/lib/cover/gemini";
 import {
   MAX_COVER_ATTEMPTS,
@@ -26,6 +26,8 @@ import {
 
 export const COVER_BUCKET = "story-covers";
 export { MAX_COVER_ATTEMPTS, MAX_COVER_REGENERATIONS, MAX_COVER_TOTAL, MAX_COVER_REQUEST_LENGTH, coverRegenerationsLeft };
+/** Valor de cover_prompt cuando Claude no ha dado ninguna escena (recuento de /admin). */
+export const NO_SCENE = "NONE";
 /** Una generación "pendiente" más antigua que esto se da por perdida. */
 export const STALE_PENDING_MS = 3 * 60_000;
 
@@ -105,10 +107,14 @@ export async function generateStoryCover(storyId: string): Promise<boolean> {
   if (!claimed) return false;
 
   try {
-    const outcome = await produceCover(supabase, storyId);
+    const outcome = await produceCover(supabase, storyId, { retryCalm: true });
     if (outcome === "unsafe") {
-      // No se puede ilustrar de forma segura: no se reintenta.
-      await setStatus(supabase, storyId, { cover_status: "failed", cover_attempts: MAX_COVER_ATTEMPTS });
+      // Ni siquiera el paisaje: sin portada y sin más intentos. Se cuenta en /admin.
+      await setStatus(supabase, storyId, {
+        cover_status: "failed",
+        cover_attempts: MAX_COVER_ATTEMPTS,
+        cover_prompt: NO_SCENE,
+      });
       return false;
     }
     await setStatus(supabase, storyId, { cover_status: "ready", cover_path: outcome.path, cover_prompt: outcome.scene });
@@ -130,14 +136,16 @@ function isRetriable(e: unknown): boolean {
 
 /**
  * Escena (Haiku) → imagen (Gemini) → bucket. Devuelve la ruta guardada, o
- * "unsafe" si el cuento (o la petición) no se puede ilustrar de forma segura.
+ * "unsafe" si Claude no da una escena. Con retryCalm se le pide una segunda
+ * vez, solo el paisaje del cuento. La escena devuelta (cover_prompt) lleva
+ * delante CALM_PREFIX si es un paisaje tranquilo; a Google va sin esa marca.
  * Lanza si falla la generación o la subida. Cada imagen va a una ruta nueva
  * para que el navegador nunca muestre la anterior desde caché.
  */
 async function produceCover(
   supabase: SupabaseClient,
   storyId: string,
-  request?: string
+  { request, retryCalm }: { request?: string; retryCalm?: boolean }
 ): Promise<{ path: string; scene: string } | "unsafe"> {
   const { data: story, error } = await supabase
     .from("stories")
@@ -146,18 +154,22 @@ async function produceCover(
     .single();
   if (error || !story) throw error ?? new Error("cuento no encontrado");
 
-  const scene = await describeCoverScene({
+  const input = {
     title: story.title,
     content: story.content,
     characters: Array.isArray(story.characters) ? story.characters : [],
-    request,
-  });
-  if (!scene) return "unsafe";
+  };
+  let described = await describeCoverScene({ ...input, request });
+  if (!described && retryCalm) {
+    const calm = await describeCoverScene({ ...input, request: CALM_REQUEST });
+    described = calm && { ...calm, calm: true };
+  }
+  if (!described) return "unsafe";
 
-  const image = await generateImage(composeImagePrompt(scene));
+  const image = await generateImage(composeImagePrompt(described.scene));
   const path = `${story.profile_id}/${story.id}-${Date.now()}.${EXT[image.mimeType] ?? "png"}`;
   await upload(supabase, path, image.bytes, image.mimeType);
-  return { path, scene };
+  return { path, scene: described.calm ? `${CALM_PREFIX} ${described.scene}` : described.scene };
 }
 
 /** Limpia la petición del profesional: una línea, sin caracteres de control, acotada. */
@@ -231,7 +243,7 @@ export async function regenerateStoryCover(
   const restore = previous ? { cover_status: "ready" } : { cover_status: "failed" };
 
   try {
-    const outcome = await produceCover(supabase, storyId, request);
+    const outcome = await produceCover(supabase, storyId, { request });
     if (outcome === "unsafe") {
       await setStatus(supabase, storyId, restore);
       return { ok: false, reason: "unsafe", remaining };
