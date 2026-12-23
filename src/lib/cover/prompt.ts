@@ -43,15 +43,13 @@ Strict rules:
 
 Before replying, check that the paragraph contains no person or part of a person.
 
-Reply ONLY with the paragraph. A story about people, illness, loss, grief or any other sensitive subject is not a reason to refuse: leave the difficult part out and describe a calm, beautiful landscape or place that suits the story. When in doubt, do the same. Reply exactly NONE only if the request itself asks for something unsuitable for children and nothing else.`;
+Reply ONLY with the paragraph. A story about people, illness, loss, grief or any other sensitive subject is not a reason to refuse: leave the difficult part out and describe a calm, beautiful landscape or place that suits the story. When in doubt, do the same. In those cases only, start the reply with "CALM: " and then the paragraph. Reply exactly NONE only if the request itself asks for something unsuitable for children and nothing else.`;
 
-/**
- * Escena de reserva: si Claude no da una escena para un cuento nuevo, se
- * dibuja esta, para que el cuento no se quede sin portada.
- */
-export const FALLBACK_SCENE =
-  "A peaceful snowy forest clearing at dusk, with tall fir trees dusted with snow, small warm golden lights glowing among the branches, " +
-  "a friendly robin resting on a branch, a gently winding path and a soft pink and blue sky with the first stars.";
+/** Marca con la que Claude avisa de que ha recurrido al paisaje tranquilo. */
+export const CALM_PREFIX = "CALM:";
+
+/** Segunda oportunidad si Claude no da una escena para un cuento nuevo. */
+export const CALM_REQUEST = "Only the calm, beautiful landscape or place where the story happens, with nothing else.";
 
 /** Estilo fijo de todas las portadas. */
 export const COVER_STYLE =
@@ -126,9 +124,15 @@ function getSceneClient(): Anthropic {
   return sceneClient;
 }
 
+export interface CoverScene {
+  scene: string;
+  /** Claude ha dejado fuera un tema delicado (o dudaba) y describe un paisaje tranquilo. */
+  calm: boolean;
+}
+
 /**
  * Pide a Claude la escena a ilustrar. Devuelve null si Claude no da una
- * escena válida: en un cuento nuevo se usa FALLBACK_SCENE; al rehacer, se avisa.
+ * escena válida: en un cuento nuevo se le vuelve a pedir solo el paisaje; al rehacer, se avisa.
  * Lanza si falla la llamada a Claude.
  */
 export async function describeCoverScene(params: {
@@ -137,7 +141,7 @@ export async function describeCoverScene(params: {
   characters: StoryCharacter[];
   /** Petición breve del profesional al rehacer la imagen (opcional). */
   request?: string;
-}): Promise<string | null> {
+}): Promise<CoverScene | null> {
   const characterList = params.characters
     .map((c) => `- ${c.name}: ${c.description}`)
     .join("\n");
@@ -157,6 +161,7 @@ export async function describeCoverScene(params: {
   const raw = message.content[0]?.type === "text" ? message.content[0].text.trim() : "";
   // NONE, o una negativa escrita con otras palabras ("I can't…", "Sorry…").
   if (!raw || /^(NONE|I|Sorry)\b/i.test(raw)) return null;
-  const scene = scrubNames(raw, params.characters);
-  return scene.length >= 20 ? scene : null;
+  const calm = raw.toUpperCase().startsWith(CALM_PREFIX);
+  const scene = scrubNames(calm ? raw.slice(CALM_PREFIX.length) : raw, params.characters);
+  return scene.length >= 20 ? { scene, calm } : null;
 }
