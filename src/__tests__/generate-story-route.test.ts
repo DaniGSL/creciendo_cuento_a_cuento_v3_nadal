@@ -4,6 +4,8 @@ import type { NextRequest } from "next/server";
 const ID = "22222222-2222-4222-8222-222222222222";
 
 const db = vi.hoisted(() => ({ rows: new Map<string, { id: string; profile_id: string }>() }));
+const failures = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[] }));
+const review = vi.hoisted(() => ({ result: { apto: true } as { apto: boolean; unavailable?: boolean } }));
 const generated = vi.hoisted(() => ({ count: 0, gate: Promise.resolve() as Promise<void> }));
 
 vi.mock("next/server", async (original) => ({
@@ -13,7 +15,7 @@ vi.mock("next/server", async (original) => ({
 vi.mock("@/lib/auth/session", () => ({ requireSession: async () => ({ profileId: "familia" }) }));
 vi.mock("@/lib/auth/editor", () => ({ hasEditorAccess: async () => false }));
 vi.mock("@/lib/claude/reviewer", () => ({
-  reviewStory: async () => ({ apto: true }),
+  reviewStory: async () => review.result,
   summarizeStory: async () => "resumen",
 }));
 vi.mock("@/lib/claude/client", () => ({
@@ -31,7 +33,7 @@ vi.mock("@/lib/claude/client", () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createServerClient: () => ({
-    from: () => ({
+    from: (table: string) => ({
       select: () => {
         const filters: Record<string, string> = {};
         const query = {
@@ -46,7 +48,9 @@ vi.mock("@/lib/supabase/server", () => ({
         };
         return query;
       },
-      insert: (row: { id?: string; profile_id: string }) => ({
+      insert: (row: { id?: string; profile_id: string }) => {
+        if (table === "story_failures") failures.rows.push(row);
+        return {
         select: () => ({
           single: async () => {
             const id = row.id ?? crypto.randomUUID();
@@ -55,7 +59,8 @@ vi.mock("@/lib/supabase/server", () => ({
             return { data: { id }, error: null };
           },
         }),
-      }),
+        };
+      },
     }),
   }),
 }));
@@ -78,6 +83,8 @@ const generate = (storyId?: string) =>
 
 beforeEach(() => {
   db.rows.clear();
+  failures.rows.length = 0;
+  review.result = { apto: true };
   generated.count = 0;
   generated.gate = Promise.resolve();
 });
@@ -120,5 +127,24 @@ describe("POST /api/generate-story", () => {
   it("sigue aceptando peticiones sin id (páginas abiertas antes de actualizar)", async () => {
     expect(await (await generate()).text()).toContain('"done":true');
     expect(db.rows.size).toBe(1);
+  });
+
+  it("anota una vez el cuento rechazado, sin texto ni perfil", async () => {
+    review.result = { apto: false };
+    expect(await (await generate(ID)).text()).toContain("error");
+    expect(failures.rows).toEqual([
+      { id: expect.any(String), reason: "rejected", language: "español", genre: "Humor" },
+    ]);
+  });
+
+  it("si el revisor no responde, lo anota como error", async () => {
+    review.result = { apto: false, unavailable: true };
+    await (await generate(ID)).text();
+    expect(failures.rows).toMatchObject([{ reason: "error" }]);
+  });
+
+  it("no anota nada si el cuento se crea", async () => {
+    await (await generate(ID)).text();
+    expect(failures.rows).toEqual([]);
   });
 });

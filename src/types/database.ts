@@ -54,6 +54,7 @@ export interface Profile {
   created_at: string;
   last_access: string;
   is_active: boolean;
+  exclude_from_stats?: boolean; // migración 013
 }
 
 export interface Character {

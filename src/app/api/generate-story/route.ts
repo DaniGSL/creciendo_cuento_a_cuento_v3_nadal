@@ -17,6 +17,7 @@ import { generateStoryCover } from "@/lib/cover/service";
 import { isCoverGenerationEnabled } from "@/lib/cover/gemini";
 import { hasEditorAccess } from "@/lib/auth/editor";
 import { clinicalPermit } from "@/lib/auth/clinical";
+import { recordStoryFailure, type FailureReason } from "@/lib/story/failures";
 import { insertStory, type NewStory } from "@/lib/story/save";
 import type { StoryCharacter, StoryGenre, StoryLanguage } from "@/types/database";
 import { SAGAS_ENABLED } from "@/lib/features";
@@ -222,6 +223,8 @@ export async function POST(request: NextRequest) {
 
   const anthropic = getAnthropicClient();
   const isProfessional = await hasEditorAccess(session.profileId);
+  const recordFailure = (reason: FailureReason, id?: string) =>
+    recordStoryFailure(supabase, { id, reason, language, genre, profileId: session.profileId });
 
   // Imagen de portada: se genera en segundo plano cuando el cuento ya está
   // guardado y la respuesta ha terminado, así la familia no espera. Si falla,
@@ -295,6 +298,7 @@ export async function POST(request: NextRequest) {
           const fullText = await generateOnce();
 
           if (!fullText.trim()) {
+            await recordFailure("error");
             send(
               sseEvent({ error: "El modelo no devolvió contenido" })
             );
@@ -305,6 +309,7 @@ export async function POST(request: NextRequest) {
           ({ title, content } = parseStory(fullText));
 
           if (!title || !content) {
+            await recordFailure("error");
             send(
               sseEvent({ error: "Formato de respuesta inválido" })
             );
@@ -342,10 +347,13 @@ export async function POST(request: NextRequest) {
           // Solo en modo profesional se envía el texto rechazado, con el
           // permiso para aprobarlo con la clave clínica. Las familias reciben
           // únicamente el aviso.
+          const rejectedId = crypto.randomUUID();
+          // Si el revisor no ha respondido no es un rechazo, es un fallo.
+          await recordFailure(review.unavailable ? "error" : "rejected", rejectedId);
           const permit = isProfessional
             ? await clinicalPermit(session.profileId, review, {
                 kind: "generate",
-                id: crypto.randomUUID(),
+                id: rejectedId,
                 story: newStory,
                 firstChapterId: firstChapterNeedsBackfill,
               })
@@ -379,6 +387,7 @@ export async function POST(request: NextRequest) {
 
         if (dbError || !story) {
           console.error("Error saving story:", dbError);
+          await recordFailure("error");
           send(sseEvent({ error: "Error al guardar el cuento" }));
           close();
           return;
@@ -389,6 +398,7 @@ export async function POST(request: NextRequest) {
         close();
       } catch (e) {
         console.error("POST /api/generate-story stream error:", e);
+        await recordFailure("error");
         send(sseEvent({ error: "Error interno del servidor" }));
         close();
       } finally {
