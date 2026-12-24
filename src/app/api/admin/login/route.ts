@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { ADMIN_COOKIE_NAME, signAdminToken } from "@/lib/auth/jwt";
+import {
+  ADMIN_COOKIE_NAME,
+  ADMIN_REMEMBER_SECONDS,
+  ADMIN_SESSION_SECONDS,
+  signAdminToken,
+} from "@/lib/auth/jwt";
 import { safeEqual } from "@/lib/auth/hash";
 import {
   ADMIN_LOGIN_POLICY,
@@ -20,6 +25,7 @@ function lockedResponse(ms: number) {
 
 const LoginSchema = z.object({
   code: z.string().min(1).transform((v) => v.toUpperCase().trim()),
+  remember: z.boolean().default(false),
 });
 
 export async function POST(request: NextRequest) {
@@ -59,13 +65,14 @@ export async function POST(request: NextRequest) {
 
     await clearFailures(keys);
 
-    const adminToken = await signAdminToken();
+    const seconds = parsed.data.remember ? ADMIN_REMEMBER_SECONDS : ADMIN_SESSION_SECONDS;
+    const adminToken = await signAdminToken(seconds);
     const response = NextResponse.json({ success: true });
     response.cookies.set(ADMIN_COOKIE_NAME, adminToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 60 * 60 * 8, // 8 hours
+      maxAge: seconds,
       path: "/",
     });
     return response;

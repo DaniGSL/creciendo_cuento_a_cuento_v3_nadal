@@ -36,11 +36,15 @@ export async function verifyToken(
   }
 }
 
-export async function signAdminToken(): Promise<string> {
+export const ADMIN_SESSION_SECONDS = 60 * 60 * 8; // 8 horas
+/** Con "Mantener la sesión en este dispositivo" (solo para un dispositivo personal). */
+export const ADMIN_REMEMBER_SECONDS = 60 * 60 * 24 * 30; // 30 días
+
+export async function signAdminToken(seconds = ADMIN_SESSION_SECONDS): Promise<string> {
   return new SignJWT({ role: "admin" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("8h")
+    .setExpirationTime(`${seconds}s`)
     .sign(getSecret());
 }
 
