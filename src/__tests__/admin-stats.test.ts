@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { coverStats } from "@/lib/admin/cover-stats";
 import {
-  activity, campaignStats, dayOf, failureStats, inSlice, professionalStats, storyStats, type StoryRow,
+  activity, campaignStats, dayOf, failureStats, inSlice, professionalStats, publicSummary, storyStats, type StoryRow,
 } from "@/lib/admin/stats";
 import { failureGenre, recordStoryFailure } from "@/lib/story/failures";
 
@@ -33,6 +33,21 @@ describe("estadísticas del panel", () => {
     const s = storyStats([story({ rating: 4 }), story({ id: "s2", rating: 5, is_favorite: true })], null, "2026-12-23");
     expect(s).toMatchObject({ stories: 2, profiles: 1, avgRating: 4.5, ratedCount: 2, favoritesCount: 1 });
     expect(s.languages).toEqual([{ key: "español", count: 2, avgRating: 4.5 }]);
+  });
+
+  it("el resumen público solo lleva recuentos, sin los perfiles excluidos", () => {
+    const rows = [
+      story(), story({ created_at: "2026-12-22T23:30:00Z" }), story({ created_at: "2026-11-01T10:00:00Z" }),
+      story({ profile_id: "pruebas" }),
+    ];
+    const s = publicSummary(rows, new Set(["pruebas"]), "2026-12-23");
+    expect(Object.keys(s)).toEqual(["total", "days"]);
+    expect(s.total).toBe(3);
+    expect(s.days).toHaveLength(14);
+    expect(s.days[0]).toEqual({ date: "2026-12-10", count: 0 });
+    expect(s.days.filter((d) => d.count)).toEqual([
+      { date: "2026-12-20", count: 1 }, { date: "2026-12-23", count: 1 },
+    ]);
   });
 
   it("pone a cada paciente en un solo grupo", () => {

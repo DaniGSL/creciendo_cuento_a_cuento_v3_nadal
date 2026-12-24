@@ -237,3 +237,28 @@ export function storyStats(stories: StoryRow[], to: string | null, today: string
     activity: activity(stories, to, today),
   };
 }
+
+export interface PublicSummary {
+  total: number;
+  /** Los últimos 14 días, de más antiguo a hoy, con los días sin cuentos a 0. */
+  days: { date: string; count: number }[];
+}
+
+const SUMMARY_DAYS = 14;
+
+/** Resumen sin clave para el widget: solo recuentos, sin nada de las familias. */
+export function publicSummary(
+  stories: { profile_id: string; created_at: string }[],
+  excluded: Set<string>,
+  today: string
+): PublicSummary {
+  const own = stories.filter((s) => !excluded.has(s.profile_id));
+  const counts = new Map<string, number>();
+  for (let i = SUMMARY_DAYS - 1; i >= 0; i--) counts.set(addDays(today, -i), 0);
+  for (const s of own) {
+    const day = dayOf(s.created_at);
+    const count = counts.get(day);
+    if (count !== undefined) counts.set(day, count + 1);
+  }
+  return { total: own.length, days: [...counts].map(([date, count]) => ({ date, count })) };
+}
