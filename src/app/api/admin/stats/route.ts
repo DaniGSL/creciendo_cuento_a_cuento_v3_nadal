@@ -13,25 +13,10 @@ import {
   type PatientRow,
   type StoryRow,
 } from "@/lib/admin/stats";
+import { fetchAll } from "@/lib/supabase/fetch-all";
 import { createServerClient } from "@/lib/supabase/server";
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const PAGE = 1000; // Supabase no devuelve más filas por consulta
-
-type Page = PromiseLike<{ data: unknown; error: unknown }>;
-
-/** Lee todas las filas, por páginas. `query` debe ordenar por una columna única. */
-async function fetchAll<T>(query: (from: number, to: number) => Page): Promise<T[]> {
-  const rows: T[] = [];
-  for (;;) {
-    const { data, error } = await query(rows.length, rows.length + PAGE - 1);
-    if (error) throw error;
-    const page = (data ?? []) as T[];
-    rows.push(...page);
-    if (page.length < PAGE) return rows;
-  }
-}
-
 /** Un bloque que falla se muestra como no disponible, sin tumbar el panel. */
 async function optional<T>(name: string, load: Promise<T>): Promise<T | null> {
   try {
