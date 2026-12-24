@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 export default function AdminLoginPage() {
   const router = useRouter();
   const [code, setCode] = useState("");
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -23,7 +24,7 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ code, remember }),
       });
       const data = await res.json();
 
@@ -89,6 +90,22 @@ export default function AdminLoginPage() {
                 <p className="mt-2 text-xs text-red-500 text-center">{error}</p>
               )}
             </div>
+
+            <label className="flex items-start gap-2.5 py-1 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                disabled={loading}
+                className="mt-0.5 w-4 h-4 accent-[#0B1F73]"
+              />
+              <span className="text-sm text-gray-800">
+                Mantener la sesión en este dispositivo
+                <span className="block text-xs text-gray-500 mt-0.5">
+                  Durante 30 días. No la marques en un ordenador compartido.
+                </span>
+              </span>
+            </label>
 
             <button
               type="submit"
