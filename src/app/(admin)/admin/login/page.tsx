@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 export default function AdminLoginPage() {
   const router = useRouter();
   const [code, setCode] = useState("");
-  const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -15,8 +14,11 @@ export default function AdminLoginPage() {
     setError("");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Se lee del formulario y no de un estado de React: si el móvil restaura la
+    // página, la casilla sale marcada sin que React se entere.
+    const remember = new FormData(e.currentTarget).has("remember");
     setLoading(true);
     setError("");
 
@@ -94,9 +96,7 @@ export default function AdminLoginPage() {
             <label className="flex items-start gap-2.5 py-1 cursor-pointer">
               <input
                 type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-                disabled={loading}
+                name="remember"
                 className="mt-0.5 w-4 h-4 accent-[#0B1F73]"
               />
               <span className="text-sm text-gray-800">
