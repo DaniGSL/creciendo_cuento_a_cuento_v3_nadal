@@ -19,14 +19,19 @@ export async function proxy(request: NextRequest) {
 
   // ── Admin routes ─────────────────────────────────────────────────
   if (ADMIN_ROUTES.some((r) => pathname.startsWith(r))) {
-    // Admin login endpoints are always public (no cookie yet)
-    if (pathname === "/admin/login" || pathname === "/api/admin/login") {
-      return NextResponse.next();
-    }
+    if (pathname === "/api/admin/login") return NextResponse.next();
 
     const adminCookie = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+    const isAdmin = !!adminCookie && !!(await verifyAdminToken(adminCookie));
 
-    if (!adminCookie || !(await verifyAdminToken(adminCookie))) {
+    // Con la sesión abierta no se vuelve a pedir la clave
+    if (pathname === "/admin/login") {
+      return isAdmin
+        ? NextResponse.redirect(new URL("/admin", request.url))
+        : NextResponse.next();
+    }
+
+    if (!isAdmin) {
       // API routes → return JSON 401, not an HTML redirect
       if (pathname.startsWith("/api/")) {
         return NextResponse.json({ error: "No autorizado" }, { status: 401 });
